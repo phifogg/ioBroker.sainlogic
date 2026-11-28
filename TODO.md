@@ -88,10 +88,11 @@ Assessment baseline: `v1.3.0` (`npm run lint` passes; `npx tsc --noEmit` fails w
   - Align unit options across `io-package.json`, `admin/jsonConfig.json`, and `lib/constants.js` (`mmHg` in `constants.js` vs `jsonConfig.json`; unused `unit_uv` in `io-package.json`).
   - Erledigt: 32 Inline-`units`-Blöcke → eingefrorene Presets (`RAIN_UNITS`, `TEMPERATURE_UNITS`, `PRESSURE_UNITS`, `WINDSPEED_UNITS`, `SOLAR_UNITS`); `eventrain`/`hourlyrain`-Namen korrigiert; `mmHg` im Admin wählbar; `unit_uv` entfernt (`UVraw` feste Einheit); inHg mit 2 Nachkommastellen, `mmHg_to_hPa` präzisiert; Konsistenztests für Admin ↔ `io-package.json` ↔ `constants.js`.
   - Bewusst nicht geändert: `soilbatt` liegt in `weather.info` statt `info` – Kanalwechsel würde Datenpunkte bestehender Installationen verschieben.
-- [ ] **Repository & documentation cleanup**
+- [x] **Repository & documentation cleanup**
   - Remove legacy `admin/index_m.html_old`.
   - Clean up `package.json` (`"contributors": [{ "name": "tbd" }]`, unused `@types/gulp`).
   - Update `README.md` (remove dead `david-dm.org` / `nodei.co` badges, fix `EFWS290` typo, document Ecowitt protocol & Gateway support).
+  - Erledigt: zusätzlich Units-Abschnitt, CI-Badge, Tippfehler, WORK-IN-PROGRESS-Changelog für die P2-Änderungen.
 
 ---
 
