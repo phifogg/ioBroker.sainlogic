@@ -107,7 +107,8 @@ Assessment baseline: `v1.3.0` (`npm run lint` passes; `npx tsc --noEmit` fails w
   - Set `wait-for-checks: 'true'` and `merge-method: 'squash'` explicitly in `.github/workflows/automerge-dependabot.yml`.
 - [x] **Group Dependabot updates in `.github/dependabot.yml`**
   - Add `groups` for `development` dependencies and `github-actions` to cut down on individual PRs and CI matrix runs.
-- [ ] **GitHub repo settings & branch cleanup (manual in GitHub UI)**
+- [x] **GitHub repo settings & branch cleanup (manual in GitHub UI)**
   - Add a Ruleset / Branch Protection on `master` requiring `check-and-lint` and `adapter-tests` (0 required approvals, admin bypass enabled for `npm run release`).
   - Enable **Automatically delete head branches** in Repo Settings → General and clean up stale remote `dependabot/*` / old feature branches.
+  - Erledigt (2026-11-28): bestehende Branch Protection auf `master` um Pflicht-Checks ergänzt (`check-and-lint` + 9× `adapter-tests`, nicht strict, Admins nicht erzwungen → `npm run release` kann direkt pushen); Auto-Delete aktiv; gemergte Branches gelöscht (`WFC01` bewusst behalten).
 
