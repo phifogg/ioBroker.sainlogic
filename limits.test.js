@@ -177,5 +177,6 @@ describe('Value limits', () => {
         expect(fieldById('last24hrain').max).to.equal(1500);
         expect(fieldById('yearlyrain_piezo').max).to.equal(20000);
         expect(fieldById('vpd').max).to.equal(100);
+        expect(fieldById('totalrainin').max).to.equal(100000);
     });
 });

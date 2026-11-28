@@ -68,7 +68,7 @@ Assessment baseline: `v1.3.0` (`npm run lint` passes; `npx tsc --noEmit` fails w
   - Resolve all 13 `npx tsc --noEmit` errors across `lib/gateway.js`, `lib/listener.js`, `lib/scheduler.js`, `main.js`, and `main.test.js`.
   - Add a `check:ts` script to `package.json` and run it in `.github/workflows/test-and-release.yml`.
   - Erledigt: `DataField`-Typedef in `lib/constants.js`, Mocha-Typen in `tsconfig.json`, `check:ts` läuft im `check-and-lint`-Job.
-- [ ] **Tighten `min`/`max` limits & reject station sentinel values (`lib/constants.js`)**
+- [x] **Tighten `min`/`max` limits & reject station sentinel values (`lib/constants.js`)**
   - Live test against an EasyWeatherV1.7.6 station (2026-11-27) stored placeholder values because they lie within the current limits:
     - `weather.maxvalues.absolut.UVraw` = `65535` (`0xffff`, limit `max: 100000`)
     - `weather.maxvalues.absolut.solarradiation` = `300000` lx (raw `0x002dc6c0`, limit `max: 300000`)
@@ -81,7 +81,7 @@ Assessment baseline: `v1.3.0` (`npm run lint` passes; `npx tsc --noEmit` fails w
     - [x] `UVraw` max 20000, `solarradiation` max 200000 lx; neu: `last24hrain` 1500, `yearlyrain_piezo` 20000, `vpd` 100 hPa.
     - [x] Grenzwerte werden in die Anzeigeeinheit umgerechnet (Prüfung + `common.min/max`) – vorher wurden z. B. bei °F alle Werte > 80 °F verworfen; bestehende Objekte bekommen aktualisierte Grenzen.
     - [x] Neue Datenpunkte werden direkt mit der konfigurierten Anzeigeeinheit angelegt.
-    - [ ] `totalrainin`: Station liefert seit Dez. 2025 unverändert `0xea60` (6000 mm), obwohl ~1060 mm gefallen sind → eingefroren/gedeckelt. Entscheidung offen.
+    - [x] `totalrainin`: Station liefert seit Dez. 2025 unverändert `0xea60` (6000 mm), obwohl ~1060 mm gefallen sind → eingefroren/gedeckelt. Entscheidung: nur großzügiges `max: 100000` mm, Wert 6000 wird weiter angezeigt.
     - Hinweis: bereits gespeicherte Fehlwerte (z. B. `maxvalues.absolut.solarradiation` = 300000) bleiben stehen, bis ein gültiger Wert kommt.
 - [ ] **Deduplicate `lib/constants.js`**
   - Extract shared unit-definition presets (`TEMP_UNITS`, `RAIN_UNITS`, `PRESSURE_UNITS`, `WIND_UNITS`, `SOLAR_UNITS`) to reduce file size (~2,872 lines) and prevent copy-paste drift (e.g., `"Rainrate (Daily)"` reused for `eventrain`/`hourlyrain`/`dailyrain`, `weather.info` vs `info` channels).
