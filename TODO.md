@@ -67,7 +67,7 @@ Assessment baseline: `v1.3.0` (`npm run lint` passes; `npx tsc --noEmit` fails w
 - [x] **Fix TypeScript (`checkJs`) errors & enforce in CI**
   - Resolve all 13 `npx tsc --noEmit` errors across `lib/gateway.js`, `lib/listener.js`, `lib/scheduler.js`, `main.js`, and `main.test.js`.
   - Add a `check:ts` script to `package.json` and run it in `.github/workflows/test-and-release.yml`.
-  - Erledigt: `DataField`-Typedef in `lib/constants.js`, Mocha-Typen in `tsconfig.json`, `check:ts` läuft im `check-and-lint`-Job.
+  - Erledigt: `DataField`-Typedef in `lib/constants.js`, Mocha-Typen in `tsconfig.json`, `check:ts` läuft im `check-and-lint`-Job (seit #389 als `npm run check`, Default der Testing-Action).
 - [x] **Tighten `min`/`max` limits & reject station sentinel values (`lib/constants.js`)**
   - Live test against an EasyWeatherV1.7.6 station (2026-11-27) stored placeholder values because they lie within the current limits:
     - `weather.maxvalues.absolut.UVraw` = `65535` (`0xffff`, limit `max: 100000`)
@@ -96,6 +96,28 @@ Assessment baseline: `v1.3.0` (`npm run lint` passes; `npx tsc --noEmit` fails w
 
 ---
 
+## P3 — Field Mapping & State Editor
+
+Background (live instance, 2026-11-28): 98 states, only 38 updated within 24 h. States are already created lazily on the first value, but are never cleaned up, every field the station sends gets a state, and unknown keys are only logged (`No datafield definition found`) and dropped — new sensors always need a release.
+
+Building blocks available in jsonConfig (admin >= 7.6.20): `table` (rows in `native`, filter/sort, CSV import/export), `sendTo` with `useNative: true` (adapter answers via `onMessage`, result is merged into the form), `selectSendTo` / `autocompleteSendTo`, `custom` (React component, needs own build pipeline).
+
+- [ ] **Phase 1: field registry, enable/disable, cleanup**
+  - Record every received key (protocol, raw key e.g. `soilmoisture12` / `tempf`, sample value, last seen, mapped DATAFIELD or `unmapped`) and persist it in a state (e.g. `info.fields`).
+  - Enable `messagebox` in `io-package.json` and implement `onMessage` (currently commented out in `main.js`).
+  - Mapping table in `admin/jsonConfig.json`, one row per protocol + raw key (WU and Ecowitt use different keys); rows only store overrides, missing rows = current behaviour (backwards compatible).
+  - Mode switch: "create all known fields" (default, as today) vs. "only fields listed in the table".
+  - Group switches for `current` / `maxvalues` / `minvalues` / `daily` channels instead of single rows.
+  - `sendTo` button "Load fields from station" fills the table from the registry.
+  - Cleanup: list disabled states and states not updated for X days, delete after confirmation (`delObjectAsync`); warn that history data and scripts are bound to the old ID.
+- [ ] **Phase 2: map unknown keys**
+  - Map unmapped WU/Ecowitt keys to own states with type (number/string), unit and a conversion chosen from the existing formulas (in→mm, °F→°C, mph→km/h, …) instead of free-text expressions.
+- [ ] **Phase 3 (optional): custom target IDs / React editor**
+  - Allow custom target state IDs; ioBroker has no rename, so a changed ID creates a new state — migration hint in the UI, validate against `FORBIDDEN_CHARS` and keep inside the adapter namespace.
+  - Custom React component (`custom` jsonConfig type) only if the table turns out to be too limited.
+
+---
+
 ## CI / GitHub Automations
 
 - [x] **Harden `test-and-release.yml` concurrency & permissions**
@@ -107,7 +129,8 @@ Assessment baseline: `v1.3.0` (`npm run lint` passes; `npx tsc --noEmit` fails w
   - Set `wait-for-checks: 'true'` and `merge-method: 'squash'` explicitly in `.github/workflows/automerge-dependabot.yml`.
 - [x] **Group Dependabot updates in `.github/dependabot.yml`**
   - Add `groups` for `development` dependencies and `github-actions` to cut down on individual PRs and CI matrix runs.
-- [ ] **GitHub repo settings & branch cleanup (manual in GitHub UI)**
+- [x] **GitHub repo settings & branch cleanup (manual in GitHub UI)**
   - Add a Ruleset / Branch Protection on `master` requiring `check-and-lint` and `adapter-tests` (0 required approvals, admin bypass enabled for `npm run release`).
   - Enable **Automatically delete head branches** in Repo Settings → General and clean up stale remote `dependabot/*` / old feature branches.
+  - Erledigt (2026-11-28): bestehende Branch Protection auf `master` um Pflicht-Checks ergänzt (`check-and-lint` + 9× `adapter-tests`, nicht strict, Admins nicht erzwungen → `npm run release` kann direkt pushen); Auto-Delete aktiv; gemergte Branches gelöscht (`WFC01` bewusst behalten).
 
