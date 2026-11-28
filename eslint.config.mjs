@@ -29,6 +29,8 @@ export default [
             // 'jsdoc/require-param-description': 'off',
             // 'jsdoc/require-returns-description': 'off',
             // 'jsdoc/require-returns-check': 'off',
+            // plain JS checked via tsc (checkJs): @type/@typedef/@property carry the types
+            'jsdoc/check-tag-names': ['warn', { typed: false }],
         },
     },
 ];

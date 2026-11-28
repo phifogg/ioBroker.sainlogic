@@ -63,9 +63,11 @@ Assessment baseline: `v1.3.0` (`npm run lint` passes; `npx tsc --noEmit` fails w
     - `Listener.extract_values` (Wunderground & Ecowitt payloads, multi-digit channels like `soilmoisture12`, unmapped keys).
     - `Scheduler` binary response parsing and `timestamp_convert`.
     - `toDisplayUnit` / `checkUnit` unit conversions and migrations.
-- [ ] **Fix TypeScript (`checkJs`) errors & enforce in CI**
+  - Stand: Großteil bereits mit P0/P1 umgesetzt (`main.test.js`, `constants.test.js`). Offen: kompletter Binär-Frame-Parse-Test (`Scheduler.parse_response` mit echtem `Get Current Data`-Frame → Datenpunkte).
+- [x] **Fix TypeScript (`checkJs`) errors & enforce in CI**
   - Resolve all 13 `npx tsc --noEmit` errors across `lib/gateway.js`, `lib/listener.js`, `lib/scheduler.js`, `main.js`, and `main.test.js`.
   - Add a `check:ts` script to `package.json` and run it in `.github/workflows/test-and-release.yml`.
+  - Erledigt: `DataField`-Typedef in `lib/constants.js`, Mocha-Typen in `tsconfig.json`, `check:ts` läuft im `check-and-lint`-Job.
 - [ ] **Tighten `min`/`max` limits & reject station sentinel values (`lib/constants.js`)**
   - Live test against an EasyWeatherV1.7.6 station (2026-11-27) stored placeholder values because they lie within the current limits:
     - `weather.maxvalues.absolut.UVraw` = `65535` (`0xffff`, limit `max: 100000`)
@@ -89,7 +91,7 @@ Assessment baseline: `v1.3.0` (`npm run lint` passes; `npx tsc --noEmit` fails w
 - [x] **Harden `test-and-release.yml` concurrency & permissions**
   - Restrict `cancel-in-progress` to `github.event_name == 'pull_request'` so `master` / tag deploys cannot be cancelled mid-run.
   - Set `permissions: contents: read` at workflow top level (with `contents: write` / `id-token: write` scoped only to `deploy`).
-- [ ] **Add TypeScript check (`tsc --noEmit`) to CI**
+- [x] **Add TypeScript check (`tsc --noEmit`) to CI**
   - Add `check:ts` in `package.json` and run it in `check-and-lint` once the 13 `tsc` errors are resolved.
 - [x] **Make `automerge-dependabot.yml` options explicit**
   - Set `wait-for-checks: 'true'` and `merge-method: 'squash'` explicitly in `.github/workflows/automerge-dependabot.yml`.

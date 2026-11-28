@@ -8,6 +8,19 @@ const Parser = require('expr-eval').Parser;
 const { PROT_WU, PROT_EW, DATAFIELDS, COMMANDS } = require('./lib/constants');
 const Listener = require('./lib/listener');
 
+/**
+ * Returns the DATAFIELDS entry with the given id or fails the test.
+ *
+ * @param {string} id Datapoint ID
+ */
+function fieldById(id) {
+    const definition = DATAFIELDS.find(df => df.id === id);
+    if (!definition) {
+        throw new Error(`DATAFIELDS entry ${id} not found`);
+    }
+    return definition;
+}
+
 function createMockAdapter(configOverrides = {}) {
     return {
         config: {
@@ -50,6 +63,7 @@ describe('ioBroker.sainlogic', () => {
                 if (!cmd.configurable || !cmd.parser) {
                     continue;
                 }
+                /** @type {any} */
                 let node = cmd.parser;
                 while (node) {
                     if (node.varName && !schedulerFields.has(node.varName)) {
@@ -64,18 +78,19 @@ describe('ioBroker.sainlogic', () => {
 
         it('has valid regexes for wunderground and ecowitt fields', () => {
             for (const df of DATAFIELDS) {
-                if (df.wunderground) {
-                    expect(() => new RegExp(df.wunderground)).to.not.throw();
+                const { wunderground, ecowitt } = df;
+                if (wunderground) {
+                    expect(() => new RegExp(wunderground)).to.not.throw();
                 }
-                if (df.ecowitt) {
-                    expect(() => new RegExp(df.ecowitt)).to.not.throw();
+                if (ecowitt) {
+                    expect(() => new RegExp(ecowitt)).to.not.throw();
                 }
             }
         });
 
         it('uses correct units for depth_ch (mm) and ldsbatt (V)', () => {
-            const depth = DATAFIELDS.find(df => df.id === 'depth_ch');
-            const ldsbatt = DATAFIELDS.find(df => df.id === 'ldsbatt');
+            const depth = fieldById('depth_ch');
+            const ldsbatt = fieldById('ldsbatt');
 
             expect(depth.unit).to.equal('mm');
             expect(ldsbatt.unit).to.equal('V');
@@ -84,11 +99,14 @@ describe('ioBroker.sainlogic', () => {
 
         it('converts rain accurately between inches and mm', () => {
             const parser = new Parser();
-            const dailyrain = DATAFIELDS.find(df => df.id === 'dailyrain');
-            const toMm = parser.parse(dailyrain.listener_conversion);
-            const inUnit = dailyrain.units.find(u => u.display_name === 'in');
-            const toIn = parser.parse(inUnit.display_conversion);
-            const backToMm = parser.parse(inUnit.main_unit_conversion);
+            const dailyrain = fieldById('dailyrain');
+            const inUnit = dailyrain.units?.find(u => u.display_name === 'in');
+            if (!inUnit) {
+                throw new Error('dailyrain has no "in" unit');
+            }
+            const toMm = parser.parse(String(dailyrain.listener_conversion));
+            const toIn = parser.parse(String(inUnit.display_conversion));
+            const backToMm = parser.parse(String(inUnit.main_unit_conversion));
 
             expect(toMm.evaluate({ x: 1 })).to.equal(25.4);
             expect(toIn.evaluate({ x: 25.4 })).to.equal(1);

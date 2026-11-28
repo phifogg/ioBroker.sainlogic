@@ -21,6 +21,7 @@
         // "strictPropertyInitialization": true,
         // "strictBindCallApply": true,
         "noImplicitAny": false,
+        "types": ["node", "mocha"],
         // "noUnusedLocals": true,
         // "noUnusedParameters": true,
 

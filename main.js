@@ -52,7 +52,6 @@ class Sainlogic extends utils.Adapter {
                 `Unit changed for ${c_id} from ${obj.common.unit} to ${target_display_unit}, updating data point`,
             );
             await this.extendObjectAsync(c_id, {
-                type: obj.type,
                 common: {
                     name: attrdef.display_name,
                     type: attrdef.type,
@@ -158,7 +157,7 @@ class Sainlogic extends utils.Adapter {
             if (obj.type !== 'state') {
                 continue;
             }
-            const attrdef = temperatureFields.get(obj._id.split('.').pop());
+            const attrdef = temperatureFields.get(obj._id.split('.').pop() ?? '');
             if (attrdef) {
                 await this.checkUnit(attrdef, obj, true);
             }
@@ -207,6 +206,7 @@ class Sainlogic extends utils.Adapter {
      */
     async verify_datapoint(obj_id, _that, attrdef, attrname, value) {
         // check target type and type-cast if needed
+        /** @type {string | number} */
         let default_value = '';
         if (attrdef.type == 'number') {
             if (value != null) {
