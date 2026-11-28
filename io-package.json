@@ -180,8 +180,7 @@
     "unit_temperature": "°C",
     "unit_pressure": "hPa",
     "unit_windspeed": "km/h",
-    "unit_solar": "lx",
-    "unit_uv": ""
+    "unit_solar": "lx"
   },
   "objects": [],
   "instanceObjects": [

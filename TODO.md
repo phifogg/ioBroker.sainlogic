@@ -57,16 +57,18 @@ Assessment baseline: `v1.3.0` (`npm run lint` passes; `npx tsc --noEmit` fails w
 
 ## P2 — Testing, Type Safety & Maintainability
 
-- [ ] **Build real unit test coverage**
+- [x] **Build real unit test coverage**
   - Replace the dummy test in `main.test.js` with unit tests for:
     - `lib/constants.js` integrity (`COMMANDS` ↔ `DATAFIELDS` parity, valid regexes, valid `units`).
     - `Listener.extract_values` (Wunderground & Ecowitt payloads, multi-digit channels like `soilmoisture12`, unmapped keys).
     - `Scheduler` binary response parsing and `timestamp_convert`.
     - `toDisplayUnit` / `checkUnit` unit conversions and migrations.
-- [ ] **Fix TypeScript (`checkJs`) errors & enforce in CI**
+  - Stand: Großteil bereits mit P0/P1 umgesetzt (`main.test.js`, `constants.test.js`). Binär-Frame-Tests mit echten Stations-Frames in `limits.test.js`.
+- [x] **Fix TypeScript (`checkJs`) errors & enforce in CI**
   - Resolve all 13 `npx tsc --noEmit` errors across `lib/gateway.js`, `lib/listener.js`, `lib/scheduler.js`, `main.js`, and `main.test.js`.
   - Add a `check:ts` script to `package.json` and run it in `.github/workflows/test-and-release.yml`.
-- [ ] **Tighten `min`/`max` limits & reject station sentinel values (`lib/constants.js`)**
+  - Erledigt: `DataField`-Typedef in `lib/constants.js`, Mocha-Typen in `tsconfig.json`, `check:ts` läuft im `check-and-lint`-Job.
+- [x] **Tighten `min`/`max` limits & reject station sentinel values (`lib/constants.js`)**
   - Live test against an EasyWeatherV1.7.6 station (2026-11-27) stored placeholder values because they lie within the current limits:
     - `weather.maxvalues.absolut.UVraw` = `65535` (`0xffff`, limit `max: 100000`)
     - `weather.maxvalues.absolut.solarradiation` = `300000` lx (raw `0x002dc6c0`, limit `max: 300000`)
@@ -74,13 +76,23 @@ Assessment baseline: `v1.3.0` (`npm run lint` passes; `npx tsc --noEmit` fails w
   - Set realistic limits (e.g. `UVraw` ≤ 20000, `solarradiation` < 200000 lx) or explicitly treat `0xffff` / `0xffffffff` as "no value".
   - Check whether `totalrainin` = 60000 is a station counter cap or a real value; add a `max` if needed.
   - Review all `DATAFIELDS` without `min`/`max`.
-- [ ] **Deduplicate `lib/constants.js`**
+  - Stand (2026-11-28):
+    - [x] Scheduler verwirft „kein Wert“-Platzhalter (alle Bits gesetzt je Feldbreite, z. B. `0xffff` bei `uint16`).
+    - [x] `UVraw` max 20000, `solarradiation` max 200000 lx; neu: `last24hrain` 1500, `yearlyrain_piezo` 20000, `vpd` 100 hPa.
+    - [x] Grenzwerte werden in die Anzeigeeinheit umgerechnet (Prüfung + `common.min/max`) – vorher wurden z. B. bei °F alle Werte > 80 °F verworfen; bestehende Objekte bekommen aktualisierte Grenzen.
+    - [x] Neue Datenpunkte werden direkt mit der konfigurierten Anzeigeeinheit angelegt.
+    - [x] `totalrainin`: Station liefert seit Dez. 2025 unverändert `0xea60` (6000 mm), obwohl ~1060 mm gefallen sind → eingefroren/gedeckelt. Entscheidung: nur großzügiges `max: 100000` mm, Wert 6000 wird weiter angezeigt.
+    - Hinweis: bereits gespeicherte Fehlwerte (z. B. `maxvalues.absolut.solarradiation` = 300000) bleiben stehen, bis ein gültiger Wert kommt.
+- [x] **Deduplicate `lib/constants.js`**
   - Extract shared unit-definition presets (`TEMP_UNITS`, `RAIN_UNITS`, `PRESSURE_UNITS`, `WIND_UNITS`, `SOLAR_UNITS`) to reduce file size (~2,872 lines) and prevent copy-paste drift (e.g., `"Rainrate (Daily)"` reused for `eventrain`/`hourlyrain`/`dailyrain`, `weather.info` vs `info` channels).
   - Align unit options across `io-package.json`, `admin/jsonConfig.json`, and `lib/constants.js` (`mmHg` in `constants.js` vs `jsonConfig.json`; unused `unit_uv` in `io-package.json`).
-- [ ] **Repository & documentation cleanup**
+  - Erledigt: 32 Inline-`units`-Blöcke → eingefrorene Presets (`RAIN_UNITS`, `TEMPERATURE_UNITS`, `PRESSURE_UNITS`, `WINDSPEED_UNITS`, `SOLAR_UNITS`); `eventrain`/`hourlyrain`-Namen korrigiert; `mmHg` im Admin wählbar; `unit_uv` entfernt (`UVraw` feste Einheit); inHg mit 2 Nachkommastellen, `mmHg_to_hPa` präzisiert; Konsistenztests für Admin ↔ `io-package.json` ↔ `constants.js`.
+  - Bewusst nicht geändert: `soilbatt` liegt in `weather.info` statt `info` – Kanalwechsel würde Datenpunkte bestehender Installationen verschieben.
+- [x] **Repository & documentation cleanup**
   - Remove legacy `admin/index_m.html_old`.
   - Clean up `package.json` (`"contributors": [{ "name": "tbd" }]`, unused `@types/gulp`).
   - Update `README.md` (remove dead `david-dm.org` / `nodei.co` badges, fix `EFWS290` typo, document Ecowitt protocol & Gateway support).
+  - Erledigt: zusätzlich Units-Abschnitt, CI-Badge, Tippfehler, WORK-IN-PROGRESS-Changelog für die P2-Änderungen.
 
 ---
 
@@ -89,7 +101,7 @@ Assessment baseline: `v1.3.0` (`npm run lint` passes; `npx tsc --noEmit` fails w
 - [x] **Harden `test-and-release.yml` concurrency & permissions**
   - Restrict `cancel-in-progress` to `github.event_name == 'pull_request'` so `master` / tag deploys cannot be cancelled mid-run.
   - Set `permissions: contents: read` at workflow top level (with `contents: write` / `id-token: write` scoped only to `deploy`).
-- [ ] **Add TypeScript check (`tsc --noEmit`) to CI**
+- [x] **Add TypeScript check (`tsc --noEmit`) to CI**
   - Add `check:ts` in `package.json` and run it in `check-and-lint` once the 13 `tsc` errors are resolved.
 - [x] **Make `automerge-dependabot.yml` options explicit**
   - Set `wait-for-checks: 'true'` and `merge-method: 'squash'` explicitly in `.github/workflows/automerge-dependabot.yml`.

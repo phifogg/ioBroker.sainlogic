@@ -8,6 +8,19 @@ const Parser = require('expr-eval').Parser;
 const { PROT_WU, PROT_EW, DATAFIELDS, COMMANDS } = require('./lib/constants');
 const Listener = require('./lib/listener');
 
+/**
+ * Returns the DATAFIELDS entry with the given id or fails the test.
+ *
+ * @param {string} id Datapoint ID
+ */
+function fieldById(id) {
+    const definition = DATAFIELDS.find(df => df.id === id);
+    if (!definition) {
+        throw new Error(`DATAFIELDS entry ${id} not found`);
+    }
+    return definition;
+}
+
 function createMockAdapter(configOverrides = {}) {
     return {
         config: {
@@ -16,7 +29,6 @@ function createMockAdapter(configOverrides = {}) {
             unit_pressure: 'hPa',
             unit_windspeed: 'km/h',
             unit_solar: 'lx',
-            unit_uv: '',
             ...configOverrides,
         },
         log: {
@@ -50,6 +62,7 @@ describe('ioBroker.sainlogic', () => {
                 if (!cmd.configurable || !cmd.parser) {
                     continue;
                 }
+                /** @type {any} */
                 let node = cmd.parser;
                 while (node) {
                     if (node.varName && !schedulerFields.has(node.varName)) {
@@ -64,18 +77,19 @@ describe('ioBroker.sainlogic', () => {
 
         it('has valid regexes for wunderground and ecowitt fields', () => {
             for (const df of DATAFIELDS) {
-                if (df.wunderground) {
-                    expect(() => new RegExp(df.wunderground)).to.not.throw();
+                const { wunderground, ecowitt } = df;
+                if (wunderground) {
+                    expect(() => new RegExp(wunderground)).to.not.throw();
                 }
-                if (df.ecowitt) {
-                    expect(() => new RegExp(df.ecowitt)).to.not.throw();
+                if (ecowitt) {
+                    expect(() => new RegExp(ecowitt)).to.not.throw();
                 }
             }
         });
 
         it('uses correct units for depth_ch (mm) and ldsbatt (V)', () => {
-            const depth = DATAFIELDS.find(df => df.id === 'depth_ch');
-            const ldsbatt = DATAFIELDS.find(df => df.id === 'ldsbatt');
+            const depth = fieldById('depth_ch');
+            const ldsbatt = fieldById('ldsbatt');
 
             expect(depth.unit).to.equal('mm');
             expect(ldsbatt.unit).to.equal('V');
@@ -84,11 +98,14 @@ describe('ioBroker.sainlogic', () => {
 
         it('converts rain accurately between inches and mm', () => {
             const parser = new Parser();
-            const dailyrain = DATAFIELDS.find(df => df.id === 'dailyrain');
-            const toMm = parser.parse(dailyrain.listener_conversion);
-            const inUnit = dailyrain.units.find(u => u.display_name === 'in');
-            const toIn = parser.parse(inUnit.display_conversion);
-            const backToMm = parser.parse(inUnit.main_unit_conversion);
+            const dailyrain = fieldById('dailyrain');
+            const inUnit = dailyrain.units?.find(u => u.display_name === 'in');
+            if (!inUnit) {
+                throw new Error('dailyrain has no "in" unit');
+            }
+            const toMm = parser.parse(String(dailyrain.listener_conversion));
+            const toIn = parser.parse(String(inUnit.display_conversion));
+            const backToMm = parser.parse(String(inUnit.main_unit_conversion));
 
             expect(toMm.evaluate({ x: 1 })).to.equal(25.4);
             expect(toIn.evaluate({ x: 25.4 })).to.equal(1);
@@ -292,7 +309,7 @@ describe('ioBroker.sainlogic', () => {
 
             expect(adapter.toDisplayUnit(tempDef, 20)).to.equal(68);
             expect(adapter.toDisplayUnit(rainDef, 25.4)).to.equal(1);
-            expect(adapter.toDisplayUnit(pressDef, 1000)).to.equal(29.5);
+            expect(adapter.toDisplayUnit(pressDef, 1000)).to.equal(29.53);
             expect(adapter.toDisplayUnit(windDef, 16.09)).to.equal(10);
             expect(adapter.toDisplayUnit(solarDef, 126.7)).to.equal(1);
         });
@@ -317,7 +334,7 @@ describe('ioBroker.sainlogic', () => {
             const adapter = createSainlogicInstance();
             adapter.getObjectAsync = sinon
                 .stub()
-                .resolves({ _id: 'weather.current.1.depth_ch', type: 'state', common: { unit: 'V', write: false } });
+                .resolves({ _id: 'weather.current.1.depth_ch', type: 'state', common: { unit: 'V', write: false, min: 0, max: 5000 } });
             adapter.extendObjectAsync = sinon.stub().resolves();
             adapter.setStateAsync = sinon.stub().resolves();
 
@@ -331,9 +348,14 @@ describe('ioBroker.sainlogic', () => {
 
         it('leaves matching metadata of existing datapoints untouched', async () => {
             const adapter = createSainlogicInstance();
+            const battLimits = fieldById('ldsbatt');
             adapter.getObjectAsync = sinon
                 .stub()
-                .resolves({ _id: 'weather.current.1.ldsbatt', type: 'state', common: { unit: 'V', write: false } });
+                .resolves({
+                _id: 'weather.current.1.ldsbatt',
+                type: 'state',
+                common: { unit: 'V', write: false, min: battLimits.min, max: battLimits.max },
+            });
             adapter.extendObjectAsync = sinon.stub().resolves();
             adapter.setStateAsync = sinon.stub().resolves();
 
@@ -383,7 +405,8 @@ describe('ioBroker.sainlogic', () => {
             adapter.getObjectAsync = sinon.stub().resolves({
                 _id: 'weather.current.outdoortemp',
                 type: 'state',
-                common: { unit: '°C' },
+                // limits already in °F, so only the unit has to change
+                common: { unit: '°C', min: -40, max: 176 },
             });
             adapter.extendObjectAsync = sinon.stub().resolves();
             adapter.getStateAsync = sinon.stub().resolves({ val: 10, ack: true });
