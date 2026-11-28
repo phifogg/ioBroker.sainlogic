@@ -56,6 +56,8 @@ class Sainlogic extends utils.Adapter {
                     type: attrdef.type,
                     role: attrdef.role,
                     unit: target_display_unit,
+                    // limits have to follow the unit, otherwise converted values exceed them (e.g. 95 °F > max 80)
+                    ...this.getDisplayLimits(attrdef),
                 },
                 native: {},
             });

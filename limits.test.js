@@ -148,6 +148,21 @@ describe('Value limits', () => {
         expect(adapter.setStateAsync).to.have.been.calledOnce;
     });
 
+    it('converts limits together with the unit of idle datapoints at startup', async () => {
+        const adapter = createSainlogicInstance({ unit_temperature: '°F' });
+        adapter.getStateAsync = sinon.stub().resolves({ val: 35, ack: true });
+        const obj = {
+            _id: 'sainlogic.0.weather.maxvalues.absolut.outdoortemp',
+            type: 'state',
+            common: { unit: '°C', min: -40, max: 80 },
+        };
+
+        await adapter.checkUnit(fieldById('outdoortemp'), obj, true);
+
+        expect(adapter.extendObjectAsync.firstCall.args[1].common).to.include({ unit: '°F', min: -40, max: 176 });
+        expect(adapter.setStateAsync).to.have.been.calledOnceWith(obj._id, { val: 95, ack: true });
+    });
+
     it('updates outdated limits of existing datapoints', async () => {
         const adapter = createSainlogicInstance();
         adapter.getObjectAsync = sinon.stub().resolves({
