@@ -58,7 +58,6 @@ function createSainlogicInstance(config = {}) {
                 unit_pressure: 'hPa',
                 unit_windspeed: 'km/h',
                 unit_solar: 'lx',
-                unit_uv: '',
                 ...config,
             };
             this.log = createLog();

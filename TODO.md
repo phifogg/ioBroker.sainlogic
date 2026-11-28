@@ -83,9 +83,11 @@ Assessment baseline: `v1.3.0` (`npm run lint` passes; `npx tsc --noEmit` fails w
     - [x] Neue Datenpunkte werden direkt mit der konfigurierten Anzeigeeinheit angelegt.
     - [x] `totalrainin`: Station liefert seit Dez. 2025 unverändert `0xea60` (6000 mm), obwohl ~1060 mm gefallen sind → eingefroren/gedeckelt. Entscheidung: nur großzügiges `max: 100000` mm, Wert 6000 wird weiter angezeigt.
     - Hinweis: bereits gespeicherte Fehlwerte (z. B. `maxvalues.absolut.solarradiation` = 300000) bleiben stehen, bis ein gültiger Wert kommt.
-- [ ] **Deduplicate `lib/constants.js`**
+- [x] **Deduplicate `lib/constants.js`**
   - Extract shared unit-definition presets (`TEMP_UNITS`, `RAIN_UNITS`, `PRESSURE_UNITS`, `WIND_UNITS`, `SOLAR_UNITS`) to reduce file size (~2,872 lines) and prevent copy-paste drift (e.g., `"Rainrate (Daily)"` reused for `eventrain`/`hourlyrain`/`dailyrain`, `weather.info` vs `info` channels).
   - Align unit options across `io-package.json`, `admin/jsonConfig.json`, and `lib/constants.js` (`mmHg` in `constants.js` vs `jsonConfig.json`; unused `unit_uv` in `io-package.json`).
+  - Erledigt: 32 Inline-`units`-Blöcke → eingefrorene Presets (`RAIN_UNITS`, `TEMPERATURE_UNITS`, `PRESSURE_UNITS`, `WINDSPEED_UNITS`, `SOLAR_UNITS`); `eventrain`/`hourlyrain`-Namen korrigiert; `mmHg` im Admin wählbar; `unit_uv` entfernt (`UVraw` feste Einheit); inHg mit 2 Nachkommastellen, `mmHg_to_hPa` präzisiert; Konsistenztests für Admin ↔ `io-package.json` ↔ `constants.js`.
+  - Bewusst nicht geändert: `soilbatt` liegt in `weather.info` statt `info` – Kanalwechsel würde Datenpunkte bestehender Installationen verschieben.
 - [ ] **Repository & documentation cleanup**
   - Remove legacy `admin/index_m.html_old`.
   - Clean up `package.json` (`"contributors": [{ "name": "tbd" }]`, unused `@types/gulp`).

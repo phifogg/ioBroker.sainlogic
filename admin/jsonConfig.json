@@ -236,7 +236,8 @@
                     "type": "select",
                     "options": [
                         { "label": "hPa", "value": "hPa" },
-                        { "label": "inHg", "value": "inHg" }
+                        { "label": "inHg", "value": "inHg" },
+                        { "label": "mmHg", "value": "mmHg" }
                     ],
                     "default": "hPa",
                     "label": "Pressure Unit",

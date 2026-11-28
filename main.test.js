@@ -29,7 +29,6 @@ function createMockAdapter(configOverrides = {}) {
             unit_pressure: 'hPa',
             unit_windspeed: 'km/h',
             unit_solar: 'lx',
-            unit_uv: '',
             ...configOverrides,
         },
         log: {
@@ -310,7 +309,7 @@ describe('ioBroker.sainlogic', () => {
 
             expect(adapter.toDisplayUnit(tempDef, 20)).to.equal(68);
             expect(adapter.toDisplayUnit(rainDef, 25.4)).to.equal(1);
-            expect(adapter.toDisplayUnit(pressDef, 1000)).to.equal(29.5);
+            expect(adapter.toDisplayUnit(pressDef, 1000)).to.equal(29.53);
             expect(adapter.toDisplayUnit(windDef, 16.09)).to.equal(10);
             expect(adapter.toDisplayUnit(solarDef, 126.7)).to.equal(1);
         });
