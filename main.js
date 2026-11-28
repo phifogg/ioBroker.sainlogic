@@ -53,7 +53,6 @@ class Sainlogic extends utils.Adapter {
             );
             await this.extendObjectAsync(c_id, {
                 common: {
-                    name: attrdef.display_name,
                     type: attrdef.type,
                     role: attrdef.role,
                     unit: target_display_unit,
@@ -117,6 +116,41 @@ class Sainlogic extends utils.Adapter {
         }
 
         return new_value;
+    }
+
+    /**
+     * Returns the configured display unit of an attribute (or its fixed unit).
+     *
+     * @param {object} attrdef Attribute definition
+     * @returns {string} display unit
+     */
+    getDisplayUnit(attrdef) {
+        if (attrdef.unit_config == null) {
+            return attrdef.unit ?? '';
+        }
+        const target_unit = this.config[attrdef.unit_config];
+        const definition = attrdef.units?.find(unit => unit.display_name == target_unit || unit.value == target_unit);
+        return definition?.display_name || target_unit || attrdef.unit || '';
+    }
+
+    /**
+     * Returns min/max of an attribute converted from its main unit to the configured display unit.
+     *
+     * @param {object} attrdef Attribute definition
+     * @returns {{ min?: number, max?: number }} limits in display unit
+     */
+    getDisplayLimits(attrdef) {
+        /** @type {{ min?: number, max?: number }} */
+        const limits = {};
+        for (const key of /** @type {const} */ (['min', 'max'])) {
+            const limit = attrdef[key];
+            if (limit == null) {
+                continue;
+            }
+            // all unit conversions are increasing linear functions, so min stays min and max stays max
+            limits[key] = attrdef.unit_config ? Number(this.toDisplayUnit(attrdef, limit)) : limit;
+        }
+        return limits;
     }
 
     async migrateTemperatureUnit() {
@@ -208,6 +242,7 @@ class Sainlogic extends utils.Adapter {
         // check target type and type-cast if needed
         /** @type {string | number} */
         let default_value = '';
+        const limits = attrdef.type == 'number' ? this.getDisplayLimits(attrdef) : {};
         if (attrdef.type == 'number') {
             if (value != null) {
                 default_value = 0;
@@ -222,13 +257,14 @@ class Sainlogic extends utils.Adapter {
                 return;
             }
 
-            if (attrdef.min != null && value < attrdef.min) {
-                this.log.warn(`Rejected out-of-range value for "${obj_id}": ${value} less than min ${attrdef.min}`);
+            // value is already converted to the display unit, so compare against converted limits
+            if (limits.min != null && value < limits.min) {
+                this.log.warn(`Rejected out-of-range value for "${obj_id}": ${value} less than min ${limits.min}`);
                 return;
             }
 
-            if (attrdef.max != null && value > attrdef.max) {
-                this.log.warn(`Rejected out-of-range value for "${obj_id}": ${value} greater than max ${attrdef.max}`);
+            if (limits.max != null && value > limits.max) {
+                this.log.warn(`Rejected out-of-range value for "${obj_id}": ${value} greater than max ${limits.max}`);
                 return;
             }
         } else if (attrdef.type == 'string') {
@@ -244,10 +280,10 @@ class Sainlogic extends utils.Adapter {
                     common: {
                         name: attrname,
                         type: attrdef.type,
-                        unit: attrdef.unit,
+                        unit: this.getDisplayUnit(attrdef),
                         role: attrdef.role,
-                        min: attrdef.min,
-                        max: attrdef.max,
+                        min: limits.min,
+                        max: limits.max,
                         states: attrdef.states,
                         def: default_value,
                         read: true,
@@ -271,6 +307,12 @@ class Sainlogic extends utils.Adapter {
                 if (attrdef.unit_config == null && (obj.common?.unit ?? '') !== (attrdef.unit ?? '')) {
                     // fixed units without a configurable display unit, e.g. depth_ch (mm) / ldsbatt (V)
                     commonUpdate.unit = attrdef.unit ?? '';
+                }
+                for (const key of /** @type {const} */ (['min', 'max'])) {
+                    // limits in display unit, e.g. after tightening limits or for °F / inch users
+                    if (limits[key] != null && obj.common?.[key] !== limits[key]) {
+                        commonUpdate[key] = limits[key];
+                    }
                 }
                 if (Object.keys(commonUpdate).length) {
                     this.log.info(`Updating metadata of ${obj_id}: ${JSON.stringify(commonUpdate)}`);

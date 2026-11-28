@@ -335,7 +335,7 @@ describe('ioBroker.sainlogic', () => {
             const adapter = createSainlogicInstance();
             adapter.getObjectAsync = sinon
                 .stub()
-                .resolves({ _id: 'weather.current.1.depth_ch', type: 'state', common: { unit: 'V', write: false } });
+                .resolves({ _id: 'weather.current.1.depth_ch', type: 'state', common: { unit: 'V', write: false, min: 0, max: 5000 } });
             adapter.extendObjectAsync = sinon.stub().resolves();
             adapter.setStateAsync = sinon.stub().resolves();
 
@@ -349,9 +349,14 @@ describe('ioBroker.sainlogic', () => {
 
         it('leaves matching metadata of existing datapoints untouched', async () => {
             const adapter = createSainlogicInstance();
+            const battLimits = fieldById('ldsbatt');
             adapter.getObjectAsync = sinon
                 .stub()
-                .resolves({ _id: 'weather.current.1.ldsbatt', type: 'state', common: { unit: 'V', write: false } });
+                .resolves({
+                _id: 'weather.current.1.ldsbatt',
+                type: 'state',
+                common: { unit: 'V', write: false, min: battLimits.min, max: battLimits.max },
+            });
             adapter.extendObjectAsync = sinon.stub().resolves();
             adapter.setStateAsync = sinon.stub().resolves();
 
@@ -401,7 +406,8 @@ describe('ioBroker.sainlogic', () => {
             adapter.getObjectAsync = sinon.stub().resolves({
                 _id: 'weather.current.outdoortemp',
                 type: 'state',
-                common: { unit: '°C' },
+                // limits already in °F, so only the unit has to change
+                common: { unit: '°C', min: -40, max: 176 },
             });
             adapter.extendObjectAsync = sinon.stub().resolves();
             adapter.getStateAsync = sinon.stub().resolves({ val: 10, ack: true });

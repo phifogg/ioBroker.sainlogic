@@ -76,6 +76,13 @@ Assessment baseline: `v1.3.0` (`npm run lint` passes; `npx tsc --noEmit` fails w
   - Set realistic limits (e.g. `UVraw` ≤ 20000, `solarradiation` < 200000 lx) or explicitly treat `0xffff` / `0xffffffff` as "no value".
   - Check whether `totalrainin` = 60000 is a station counter cap or a real value; add a `max` if needed.
   - Review all `DATAFIELDS` without `min`/`max`.
+  - Stand (2026-11-28):
+    - [x] Scheduler verwirft „kein Wert“-Platzhalter (alle Bits gesetzt je Feldbreite, z. B. `0xffff` bei `uint16`).
+    - [x] `UVraw` max 20000, `solarradiation` max 200000 lx; neu: `last24hrain` 1500, `yearlyrain_piezo` 20000, `vpd` 100 hPa.
+    - [x] Grenzwerte werden in die Anzeigeeinheit umgerechnet (Prüfung + `common.min/max`) – vorher wurden z. B. bei °F alle Werte > 80 °F verworfen; bestehende Objekte bekommen aktualisierte Grenzen.
+    - [x] Neue Datenpunkte werden direkt mit der konfigurierten Anzeigeeinheit angelegt.
+    - [ ] `totalrainin`: Station liefert seit Dez. 2025 unverändert `0xea60` (6000 mm), obwohl ~1060 mm gefallen sind → eingefroren/gedeckelt. Entscheidung offen.
+    - Hinweis: bereits gespeicherte Fehlwerte (z. B. `maxvalues.absolut.solarradiation` = 300000) bleiben stehen, bis ein gültiger Wert kommt.
 - [ ] **Deduplicate `lib/constants.js`**
   - Extract shared unit-definition presets (`TEMP_UNITS`, `RAIN_UNITS`, `PRESSURE_UNITS`, `WIND_UNITS`, `SOLAR_UNITS`) to reduce file size (~2,872 lines) and prevent copy-paste drift (e.g., `"Rainrate (Daily)"` reused for `eventrain`/`hourlyrain`/`dailyrain`, `weather.info` vs `info` channels).
   - Align unit options across `io-package.json`, `admin/jsonConfig.json`, and `lib/constants.js` (`mmHg` in `constants.js` vs `jsonConfig.json`; unused `unit_uv` in `io-package.json`).
