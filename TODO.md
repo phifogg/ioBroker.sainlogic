@@ -96,6 +96,28 @@ Assessment baseline: `v1.3.0` (`npm run lint` passes; `npx tsc --noEmit` fails w
 
 ---
 
+## P3 — Field Mapping & State Editor
+
+Background (live instance, 2026-11-28): 98 states, only 38 updated within 24 h. States are already created lazily on the first value, but are never cleaned up, every field the station sends gets a state, and unknown keys are only logged (`No datafield definition found`) and dropped — new sensors always need a release.
+
+Building blocks available in jsonConfig (admin >= 7.6.20): `table` (rows in `native`, filter/sort, CSV import/export), `sendTo` with `useNative: true` (adapter answers via `onMessage`, result is merged into the form), `selectSendTo` / `autocompleteSendTo`, `custom` (React component, needs own build pipeline).
+
+- [ ] **Phase 1: field registry, enable/disable, cleanup**
+  - Record every received key (protocol, raw key e.g. `soilmoisture12` / `tempf`, sample value, last seen, mapped DATAFIELD or `unmapped`) and persist it in a state (e.g. `info.fields`).
+  - Enable `messagebox` in `io-package.json` and implement `onMessage` (currently commented out in `main.js`).
+  - Mapping table in `admin/jsonConfig.json`, one row per protocol + raw key (WU and Ecowitt use different keys); rows only store overrides, missing rows = current behaviour (backwards compatible).
+  - Mode switch: "create all known fields" (default, as today) vs. "only fields listed in the table".
+  - Group switches for `current` / `maxvalues` / `minvalues` / `daily` channels instead of single rows.
+  - `sendTo` button "Load fields from station" fills the table from the registry.
+  - Cleanup: list disabled states and states not updated for X days, delete after confirmation (`delObjectAsync`); warn that history data and scripts are bound to the old ID.
+- [ ] **Phase 2: map unknown keys**
+  - Map unmapped WU/Ecowitt keys to own states with type (number/string), unit and a conversion chosen from the existing formulas (in→mm, °F→°C, mph→km/h, …) instead of free-text expressions.
+- [ ] **Phase 3 (optional): custom target IDs / React editor**
+  - Allow custom target state IDs; ioBroker has no rename, so a changed ID creates a new state — migration hint in the UI, validate against `FORBIDDEN_CHARS` and keep inside the adapter namespace.
+  - Custom React component (`custom` jsonConfig type) only if the table turns out to be too limited.
+
+---
+
 ## CI / GitHub Automations
 
 - [x] **Harden `test-and-release.yml` concurrency & permissions**
