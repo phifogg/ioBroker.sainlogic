@@ -15,10 +15,11 @@ on:
             - 'v[0-9]+.[0-9]+.[0-9]+-**'
     pull_request: {}
 
-# Cancel previous PR runs when a new commit is pushed, without cancelling branch/tag releases
+# Cancel previous PR/branch runs when a new commit is pushed
+# (each release tag has its own ref, so deploys are not cancelled by master pushes)
 concurrency:
-    group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    group: ${{ github.ref }}
+    cancel-in-progress: true
 
 permissions:
     contents: read
@@ -37,7 +38,6 @@ jobs:
                   # Uncomment the following line if your adapter cannot be installed using 'npm ci'
                   # install-command: 'npm install'
                   type-checking: true
-                  type-checking-command: 'npm run check:ts'
                   lint: true
 
     # Runs adapter tests on all supported node versions and OSes

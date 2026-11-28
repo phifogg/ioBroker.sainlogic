@@ -67,7 +67,7 @@ Assessment baseline: `v1.3.0` (`npm run lint` passes; `npx tsc --noEmit` fails w
 - [x] **Fix TypeScript (`checkJs`) errors & enforce in CI**
   - Resolve all 13 `npx tsc --noEmit` errors across `lib/gateway.js`, `lib/listener.js`, `lib/scheduler.js`, `main.js`, and `main.test.js`.
   - Add a `check:ts` script to `package.json` and run it in `.github/workflows/test-and-release.yml`.
-  - Erledigt: `DataField`-Typedef in `lib/constants.js`, Mocha-Typen in `tsconfig.json`, `check:ts` läuft im `check-and-lint`-Job.
+  - Erledigt: `DataField`-Typedef in `lib/constants.js`, Mocha-Typen in `tsconfig.json`, `check:ts` läuft im `check-and-lint`-Job (seit #389 als `npm run check`, Default der Testing-Action).
 - [x] **Tighten `min`/`max` limits & reject station sentinel values (`lib/constants.js`)**
   - Live test against an EasyWeatherV1.7.6 station (2026-11-27) stored placeholder values because they lie within the current limits:
     - `weather.maxvalues.absolut.UVraw` = `65535` (`0xffff`, limit `max: 100000`)
