@@ -57,13 +57,13 @@ Assessment baseline: `v1.3.0` (`npm run lint` passes; `npx tsc --noEmit` fails w
 
 ## P2 — Testing, Type Safety & Maintainability
 
-- [ ] **Build real unit test coverage**
+- [x] **Build real unit test coverage**
   - Replace the dummy test in `main.test.js` with unit tests for:
     - `lib/constants.js` integrity (`COMMANDS` ↔ `DATAFIELDS` parity, valid regexes, valid `units`).
     - `Listener.extract_values` (Wunderground & Ecowitt payloads, multi-digit channels like `soilmoisture12`, unmapped keys).
     - `Scheduler` binary response parsing and `timestamp_convert`.
     - `toDisplayUnit` / `checkUnit` unit conversions and migrations.
-  - Stand: Großteil bereits mit P0/P1 umgesetzt (`main.test.js`, `constants.test.js`). Offen: kompletter Binär-Frame-Parse-Test (`Scheduler.parse_response` mit echtem `Get Current Data`-Frame → Datenpunkte).
+  - Stand: Großteil bereits mit P0/P1 umgesetzt (`main.test.js`, `constants.test.js`). Binär-Frame-Tests mit echten Stations-Frames in `limits.test.js`.
 - [x] **Fix TypeScript (`checkJs`) errors & enforce in CI**
   - Resolve all 13 `npx tsc --noEmit` errors across `lib/gateway.js`, `lib/listener.js`, `lib/scheduler.js`, `main.js`, and `main.test.js`.
   - Add a `check:ts` script to `package.json` and run it in `.github/workflows/test-and-release.yml`.
