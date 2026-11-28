@@ -125,7 +125,7 @@ Station does not answer to scheduler commands, so only listener mode is supporte
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.5.0 (2026-11-28)
 - Fixed values being rejected as out of range when a non-default display unit is used (e.g. temperatures above 80 °F, wind speeds above 1000 fpm). Limits are now converted to the display unit and updated on existing datapoints, also when the unit setting is changed
 - Scheduler: values the station reports as "no value" (e.g. UV raw 0xffff) are discarded
 - Tightened plausibility limits for UV raw and solar radiation, added limits for 24h rain, yearly piezo rain, total rain and VPD
@@ -166,9 +166,6 @@ Station does not answer to scheduler commands, so only listener mode is supporte
 - S4036 add .vscode to repo
 - S5004 change setInterval
 - W1130 default value changed for last_udpate
-
-### 1.2.10 (2026-08-28)
-- #341: Fix No unit definition found on target
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
