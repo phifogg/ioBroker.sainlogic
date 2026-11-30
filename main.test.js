@@ -138,6 +138,25 @@ describe('ioBroker.sainlogic', () => {
             expect(extracted['info.last_listener_update']).to.equal('{"tempf":"68"}');
         });
 
+        it('skips -9999 values reported for sensors that are not connected (#171)', () => {
+            const adapter = createMockAdapter();
+            const listener = new Listener('', 45000, '/update', PROT_WU, '', adapter);
+
+            const extracted = listener.extract_values({
+                tempf: '-9999',
+                winddir: '-9999',
+                windspeedmph: '-9999.0',
+                indoortempf: '77.00',
+                temp2f: '-99.5',
+            });
+
+            expect(extracted).to.not.have.property('weather.current.outdoortemp');
+            expect(extracted).to.not.have.property('weather.current.winddir');
+            expect(extracted).to.not.have.property('weather.current.windspeed');
+            expect(extracted['weather.current.indoortemp']).to.equal(25);
+            expect(extracted).to.have.property('weather.current.2.outdoortemp');
+        });
+
         it('extracts Ecowitt values including WH52 soil EC fields', () => {
             const adapter = createMockAdapter();
             const listener = new Listener('', 45000, '/data/report', PROT_EW, '', adapter);
