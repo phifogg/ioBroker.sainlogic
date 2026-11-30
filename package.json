@@ -3,7 +3,7 @@
   "version": "1.5.0",
   "description": "Read data from a sainlogic based weather station",
   "engines": {
-    "node": ">=22"
+    "node": ">=22.12"
   },
   "author": {
     "name": "Daniel Draes",

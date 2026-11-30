@@ -125,6 +125,8 @@ Station does not answer to scheduler commands, so only listener mode is supporte
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- Updated binary-parser to 3.0.0; Node.js 22.12 or newer is required now
 ### 1.5.0 (2026-11-28)
 - Fixed values being rejected as out of range when a non-default display unit is used (e.g. temperatures above 80 °F, wind speeds above 1000 fpm). Limits are now converted to the display unit and updated on existing datapoints, also when the unit setting is changed
 - Scheduler: values the station reports as "no value" (e.g. UV raw 0xffff) are discarded
