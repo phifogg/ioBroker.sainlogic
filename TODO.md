@@ -118,6 +118,17 @@ Building blocks available in jsonConfig (admin >= 7.6.20): `table` (rows in `nat
 
 ---
 
+## Backlog
+
+- [ ] **Sentry error reporting**
+  - Use the ioBroker Sentry plugin (`@iobroker/plugin-sentry`, ships with js-controller) so uncaught exceptions and unhandled rejections of the adapter are reported automatically.
+  - Request a Sentry DSN for the adapter from the ioBroker team (sentry.iobroker.net) or use an own Sentry project.
+  - Add `common.plugins.sentry` with `dsn` to `io-package.json`; optionally set `pathWhitelist` / `errorBlacklist` to filter noise (e.g. `EADDRINUSE` from a wrongly configured listener port, `ECONNREFUSED` / timeouts from an unreachable station).
+  - Report caught errors that indicate bugs (e.g. in `verify_datapoint`, `Scheduler` frame parsing, `evaluateExpression`) via `this.getPluginInstance('sentry')?.getSentryObject()?.captureException(err)`; do not report expected network or configuration errors.
+  - Add the mandatory Sentry notice to `README.md` (what is reported, how to disable it via the `iobroker plugin disable sentry` / admin host settings).
+
+---
+
 ## CI / GitHub Automations
 
 - [x] **Harden `test-and-release.yml` concurrency & permissions**
