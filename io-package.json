@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "sainlogic",
-    "version": "1.5.0",
+    "version": "1.6.0",
     "news": {
+      "1.6.0": {
+        "en": "Updated binary-parser to 3.0.0; Node.js 22.12 or newer is required now\nListener: values the station reports as -9999 for sensors that are not connected are discarded instead of producing warnings on every update (#171)",
+        "de": "binary-parser auf 3.0.0 aktualisiert; Node.js 22.12 oder neuer ist jetzt erforderlich\nListener: Werte, die die Station für nicht angeschlossene Sensoren als -9999 meldet, werden verworfen, statt bei jedem Update Warnungen zu erzeugen (#171)",
+        "ru": "Бинарный парсер обновлен до версии 3.0.0; теперь требуется Node.js 22.12 или новее\nСлушатель: значения, которые станция сообщает как -9999 для неподключенных датчиков, отбрасываются вместо того, чтобы выдавать предупреждения при каждом обновлении (#171)",
+        "pt": "Atualizado binary-parser para 3.0.0; agora requer Node.js 22.12 ou superior\nListener: os valores da estação são -9999 para sensores não conectados serem descartados em vez de emitir avisos a cada atualização (#171)",
+        "nl": "De binaire parser is bijgewerkt naar 3.0.0; Node.js 22.12 of nieuwer is nu vereist\nLuisteraar: waardeert de zenderrapporten als -9999 voor sensoren die niet zijn aangesloten, worden weggegooid in plaats van bij elke update een waarschuwing te geven (#171)",
+        "fr": "Analyseur binaire mis à jour vers la 3.0.0 ; Node.js 22.12 ou plus récent\nÉcouteur : la station indique -9999 car les capteurs non connectés sont supprimés au lieu d'être alertés à chaque mise à jour (#171)",
+        "it": "Parser binario aggiornato a 3.0.0; Node.js 22.12 o più recente\nAscoltatore: i valori indicati dalla stazione come -9999 per i sensori non connessi vengono eliminati anziché avvisi a ogni aggiornamento (#171)",
+        "es": "Se actualizó el analizador binario a 3.0.0; ahora se necesita Node.js 22.12 o más\nOyente: valora los informes de la emisora como -9999 para que los sensores no conectados se descarten en lugar de emitir avisos en cada actualización (#171)",
+        "pl": "Zaktualizowano parser binarny do wersji 3.0.0; Node.js 22.12 lub nowszy jest teraz wymagany\nListener: wartości raportów stacji jako -9999 dla czujników, które nie są podłączone, są odrzucane zamiast generować ostrzeżenia przy każdej aktualizacji (#171)",
+        "uk": "Оновлений бінарний парсер до 3.0.0; Node.js 22.12 або новіша версія потрібна зараз\nСлухач: значення, які станція повідомляє як -9999 для датчиків, які не підключені, відкидаються замість попереджень при кожному оновленні (#171)",
+        "zh-cn": "将二进制解析器更新到 3.0.0；现在需要 Node.js 22.12 或更高版本\n监听器：如果未连接的传感器将被丢弃，而不是在每次更新时发出警告，站点报告的值为 -9999 (#171)"
+      },
       "1.5.0": {
         "en": "Fixed values being rejected as out of range when a non-default display unit is used (e.g. temperatures above 80 °F, wind speeds above 1000 fpm). Limits are now converted to the display unit and updated on existing datapoints, also when the unit setting is changed\nScheduler: values the station reports as \"no value\" (e.g. UV raw 0xffff) are discarded\nTightened plausibility limits for UV raw and solar radiation, added limits for 24h rain, yearly piezo rain, total rain and VPD\nNew datapoints are created with the configured display unit right away\nmmHg can now be selected as pressure unit; inHg is shown with 2 decimals\nFixed names of event and hourly rain datapoints\nRemoved the unused UV unit setting\nType checking (tsc) is now part of CI",
         "de": "Feste Werte, die bei Verwendung einer anderen Anzeigeeinheit als unzulässig abgelehnt werden (z. B. über 80 °F, Windstärke über 1000 fpm). Die Grenzwerte werden nun in die Einheit umgerechnet und die Datenpunkte aktualisiert, auch wenn die Einheit geändert wird\nScheduler: Die Station meldet „kein Wert“ (z. B. UV raw 0xffff), werden verworfen\nStrengere Grenzwerte für UV-Roh- und Sonnenstrahlung, neue Grenzwerte für 24-Stunden-Regen, Jahresregen und VPD\nDas konfigurierte Display erzeugt sofort neue Datenpunkte\nmmHg ist jetzt als Druckeinheit wählbar; inHg wird 2 Dezimalstellen\nFeste Eventnamen und Regenstunden\nUnbenutztes UV-Gerät entfernt\nTypprüfung (tsc) ist jetzt Teil von CI",
@@ -80,19 +93,6 @@
         "pl": "#341: Naprawiono błąd „Nie znaleziono definicji jednostki na celu”",
         "uk": "#341: Виправлення: Не знайдено визначення одиниці у цілі",
         "zh-cn": "#341：修复目标上未找到单位定义的问题"
-      },
-      "1.2.9": {
-        "en": "#338 Added logic to convert temperature units to new proper display units like °C/°F\n#327 Regexp fix for humidity sensors\n#326 Remove .vscode from git\n#326 update adapter-core dependency\n#326 change last_update type to number",
-        "de": "#338 Logik hinzugefügt, um Temperatureinheiten in die neuen, korrekten Anzeigeeinheiten wie °C/°F umzurechnen.\n#327 Regexp-Korrektur für Feuchtigkeitssensoren\n#326 .vscode aus Git entfernen\n#326 Aktualisierung der adapter-core-Abhängigkeit\n#326 Ändere den Typ von last_update in Zahl",
-        "ru": "#338 Добавлена логика преобразования единиц измерения температуры в новые корректные единицы отображения, такие как °C/°F\n#327 Исправление регулярных выражений для датчиков влажности\n#326 Удалить .vscode из git\n#326 обновление зависимости adapter-core\n#326 изменить тип last_update на число",
-        "pt": "#338 Adicionada lógica para converter unidades de temperatura em novas unidades de exibição adequadas, como °C/°F\n#327 Correção de expressão regular para sensores de umidade\n#326 Remover .vscode do git\n#326 Atualizar dependência adapter-core\n#326 Alterar o tipo last_update para número",
-        "nl": "#338 Logica toegevoegd om temperatuureenheden om te zetten naar nieuwe, correcte weergave-eenheden zoals °C/°F\n#327 Regexp-correctie voor vochtigheidssensoren\n#326 Verwijder .vscode uit git\n#326 update adapter-core afhankelijkheid\n#326 wijzig het type van last_update naar nummer",
-        "fr": "#338 Ajout d'une logique de conversion des unités de température vers les nouvelles unités d'affichage appropriées, telles que °C/°F.\n#327 Correction de l'expression régulière pour les capteurs d'humidité\n#326 Supprimer .vscode de git\n#326 Mise à jour de la dépendance adapter-core\n#326 Modifier le type de last_update en nombre",
-        "it": "#338 Aggiunta la logica per convertire le unità di temperatura in nuove unità di visualizzazione corrette come °C/°F\n#327 Correzione Regex per i sensori di umidità\n#326 Rimuovere .vscode da git\n#326 aggiorna la dipendenza adapter-core\n#326 cambia il tipo di ultimo_aggiornamento in numero",
-        "es": "#338 Se agregó lógica para convertir las unidades de temperatura a nuevas unidades de visualización adecuadas como °C/°F.\n#327 Corrección de expresiones regulares para sensores de humedad\n#326 Eliminar .vscode de git\n#326 actualizar la dependencia adapter-core\n#326 Cambiar el tipo de last_update a número",
-        "pl": "#338 Dodano logikę konwersji jednostek temperatury na nowe, właściwe jednostki wyświetlania, takie jak °C/°F\n#327 Poprawka wyrażeń regularnych dla czujników wilgotności\n#326 Usuń .vscode z git\n#326 aktualizacja zależności rdzenia adaptera\n#326 zmień typ ostatniej aktualizacji na numer",
-        "uk": "#338 Додано логіку для перетворення одиниць температури в нові правильні одиниці відображення, такі як °C/°F\n#327 Виправлення регулярного виразу для датчиків вологості\n#326 Видалити .vscode з git\n#326 оновлення залежності адаптер-ядро\n#326 змінити тип last_update на число",
-        "zh-cn": "#338 添加了将温度单位转换为新的正确显示单位（例如摄氏度/华氏度）的逻辑\n#327 湿度传感器的正则表达式修复\n#326 从 Git 中移除 .vscode\n#326 更新 adapter-core 依赖项\n#326 将 last_update 类型更改为数字"
       }
     },
     "tier": 3,

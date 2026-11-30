@@ -125,9 +125,10 @@ Station does not answer to scheduler commands, so only listener mode is supporte
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 1.6.0 (2026-11-30)
 - Updated binary-parser to 3.0.0; Node.js 22.12 or newer is required now
 - Listener: values the station reports as -9999 for sensors that are not connected are discarded instead of producing warnings on every update (#171)
+
 ### 1.5.0 (2026-11-28)
 - Fixed values being rejected as out of range when a non-default display unit is used (e.g. temperatures above 80 °F, wind speeds above 1000 fpm). Limits are now converted to the display unit and updated on existing datapoints, also when the unit setting is changed
 - Scheduler: values the station reports as "no value" (e.g. UV raw 0xffff) are discarded
@@ -162,13 +163,6 @@ Station does not answer to scheduler commands, so only listener mode is supporte
 ### 1.2.12 (2026-11-02)
 - #374 Change type if info
 - Dependabot updates
-
-### 1.2.11 (2026-09-12)
-- #343 Fix humidity mapping
-- #339 update role for last_update
-- S4036 add .vscode to repo
-- S5004 change setInterval
-- W1130 default value changed for last_udpate
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
