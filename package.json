@@ -23,8 +23,7 @@
   "dependencies": {
     "@esm2cjs/got": "^13.0.0",
     "@iobroker/adapter-core": "^3.4.3",
-    "binary-parser": "^3.0.0",
-    "expr-eval": "^2.0.2"
+    "binary-parser": "^3.0.0"
   },
   "devDependencies": {
     "@alcalzone/release-script": "^5.2.1",

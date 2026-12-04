@@ -13,7 +13,6 @@ const utils = require('@iobroker/adapter-core');
 const Listener = require('./lib/listener');
 const Scheduler = require('./lib/scheduler');
 const { DATAFIELDS } = require('./lib/constants');
-const { evaluateExpression } = require('./lib/expressions');
 
 class Sainlogic extends utils.Adapter {
     /**
@@ -75,7 +74,7 @@ class Sainlogic extends utils.Adapter {
 
                     // convert back if required
                     if (conversion_rule_back != null && new_value != null) {
-                        new_value = evaluateExpression(conversion_rule_back, { x: new_value });
+                        new_value = conversion_rule_back(new_value);
                     }
 
                     new_value = this.toDisplayUnit(attrdef, new_value);
@@ -107,14 +106,14 @@ class Sainlogic extends utils.Adapter {
 
         const conversion_rule_forward = my_target_unit[0].display_conversion;
         this.log.debug(
-            `Target for ${attrdef.id} unit is set: ${target_unit}, using conversion: ${conversion_rule_forward}`,
+            `Target for ${attrdef.id} unit is set: ${target_unit}${conversion_rule_forward ? ' (converted)' : ''}`,
         );
 
         let new_value = value;
 
         // convert forward if required
         if (conversion_rule_forward != null) {
-            new_value = evaluateExpression(conversion_rule_forward, { x: value });
+            new_value = conversion_rule_forward(value);
         }
 
         return new_value;
