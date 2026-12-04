@@ -384,6 +384,55 @@ describe('ioBroker.sainlogic', () => {
             expect(adapter.extendObjectAsync).to.not.have.been.called;
         });
 
+        it('removes stale null limits stored by 1.3.0 (#395)', async () => {
+            const adapter = createSainlogicInstance();
+            const staleObj = {
+                _id: 'weather.current.5.soilad',
+                type: 'state',
+                common: { name: 'Soil Moisture AD Value', unit: '', write: false, min: 0, max: null },
+                native: {},
+            };
+            adapter.getObjectAsync = sinon.stub().resolves(staleObj);
+            adapter.setObjectAsync = sinon.stub().resolves();
+            adapter.extendObjectAsync = sinon.stub().resolves();
+            adapter.setStateAsync = sinon.stub().resolves();
+
+            const soiladDef = DATAFIELDS.find(df => df.id === 'soilad');
+            await adapter.verify_datapoint('weather.current.5.soilad', adapter, soiladDef, 'Soil Moisture AD Value', 60);
+
+            expect(adapter.extendObjectAsync).to.not.have.been.called;
+            expect(adapter.setObjectAsync).to.have.been.calledOnce;
+            const written = adapter.setObjectAsync.firstCall.args[1];
+            expect(written.common).to.not.have.property('max');
+            expect(written.common.min).to.equal(0);
+            expect(written.common.name).to.equal('Soil Moisture AD Value');
+            expect(adapter.setStateAsync).to.have.been.called;
+        });
+
+        it('accepts solar radiation values above 200000 lx (#395)', async () => {
+            const adapter = createSainlogicInstance();
+            adapter.getObjectAsync = sinon.stub().resolves({
+                _id: 'weather.maxvalues.absolut.solarradiation',
+                type: 'state',
+                common: { unit: 'lx', write: false, min: 0, max: 300000 },
+            });
+            adapter.extendObjectAsync = sinon.stub().resolves();
+            adapter.setObjectAsync = sinon.stub().resolves();
+            adapter.setStateAsync = sinon.stub().resolves();
+
+            const solarDef = DATAFIELDS.find(df => df.id === 'solarradiation');
+            await adapter.verify_datapoint(
+                'weather.maxvalues.absolut.solarradiation',
+                adapter,
+                solarDef,
+                'Solar Radiation',
+                204472,
+            );
+
+            expect(adapter.log.warn).to.not.have.been.called;
+            expect(adapter.setStateAsync).to.have.been.called;
+        });
+
         it('migrates temperature units on indexed channels', async () => {
             const adapter = createSainlogicInstance({ unit_temperature: '°F' });
             adapter.getAdapterObjectsAsync = sinon.stub().resolves({

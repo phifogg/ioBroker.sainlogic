@@ -117,7 +117,7 @@ describe('Value limits', () => {
         );
 
         expect(adapter.setStateAsync).to.not.have.been.called;
-        expect(adapter.log.warn).to.have.been.calledWithMatch('greater than max 200000');
+        expect(adapter.log.warn).to.have.been.calledWithMatch('greater than max 250000');
     });
 
     it('rejects implausible raw UV values', async () => {
@@ -180,14 +180,14 @@ describe('Value limits', () => {
         );
 
         expect(adapter.extendObjectAsync).to.have.been.calledOnceWith('weather.current.solarradiation', {
-            common: { max: 200000 },
+            common: { max: 250000 },
         });
         expect(adapter.setStateAsync).to.have.been.calledOnce;
     });
 
     it('defines limits for rain, VPD and UV fields', () => {
         expect(fieldById('UVraw').max).to.equal(20000);
-        expect(fieldById('solarradiation').max).to.equal(200000);
+        expect(fieldById('solarradiation').max).to.equal(250000);
         expect(fieldById('last24hrain').max).to.equal(1500);
         expect(fieldById('yearlyrain_piezo').max).to.equal(20000);
         expect(fieldById('vpd').max).to.equal(100);
