@@ -128,6 +128,7 @@ Station does not answer to scheduler commands, so only listener mode is supporte
 ### **WORK IN PROGRESS**
 - Removed the unmaintained `expr-eval` dependency (security alerts without a fix); unit conversions are plain functions now
 - Display unit mph now uses the exact factor 1.60934 like the listener conversion
+- (@GermanBluefox) The used listener port is reported to js-controller 8, which warns when a port is used twice
 
 ### 1.6.1 (2026-12-04)
 - Removed empty min/max limits stored by 1.3.0 (e.g. `soilad`), which caused "greater than max null" warnings on every update (#395)
