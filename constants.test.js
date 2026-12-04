@@ -128,3 +128,21 @@ describe('Unit definitions', () => {
         }
     });
 });
+
+describe('CHANGELOG_OLD.md', () => {
+    it('lists all entries as "## <version>" headings, newest first', () => {
+        const fs = require('node:fs');
+        const content = fs.readFileSync(`${__dirname}/CHANGELOG_OLD.md`, 'utf8');
+        // release-script inserts moved entries before the first "## " heading,
+        // so deeper headings would stay above them and break the order
+        expect(content, 'only "#" title and "##" entries').to.not.match(/^#{3,} /m);
+
+        const versions = [...content.matchAll(/^## (\d+)\.(\d+)\.(\d+)/gm)].map(m => m.slice(1, 4).map(Number));
+        expect(versions.length).to.be.greaterThan(0);
+        for (let i = 1; i < versions.length; i++) {
+            const [prev, cur] = [versions[i - 1], versions[i]];
+            const cmp = prev[0] - cur[0] || prev[1] - cur[1] || prev[2] - cur[2];
+            expect(cmp, `${prev.join('.')} must be newer than ${cur.join('.')}`).to.be.greaterThan(0);
+        }
+    });
+});
