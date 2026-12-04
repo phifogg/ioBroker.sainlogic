@@ -37,14 +37,14 @@ describe('WS3900A V1.4.7 Ecowitt listener fields', () => {
         const definition = fieldById('last24hrain');
 
         expect(definition.unit).to.equal('mm');
-        expect(definition.listener_conversion).to.equal('roundTo(x * 25.4, 1)');
+        expect(definition.listener_conversion?.('0.5')).to.equal(12.7);
     });
 
     it('converts VPD from inHg to hPa', () => {
         const definition = fieldById('vpd');
 
         expect(definition.unit).to.equal('hPa');
-        expect(definition.listener_conversion).to.equal('roundTo(x * 33.86, 1)');
+        expect(definition.listener_conversion?.('0.15')).to.equal(5.1);
     });
 
     it('treats the console battery value as voltage', () => {
@@ -58,7 +58,6 @@ describe('WS3900A V1.4.7 Ecowitt listener fields', () => {
 describe('Unit definitions', () => {
     const jsonConfig = require('./admin/jsonConfig.json');
     const ioPackage = require('./io-package.json');
-    const { evaluateExpression } = require('./lib/expressions');
     const unitFields = DATAFIELDS.filter(field => field.unit_config);
     const unitConfigs = [...new Set(unitFields.map(field => String(field.unit_config)))];
 
@@ -122,8 +121,8 @@ describe('Unit definitions', () => {
             const units = unitFields.find(field => field.unit_config === configKey)?.units ?? [];
             const sample = samples[configKey];
             for (const unit of units.filter(u => u.display_conversion)) {
-                const shown = evaluateExpression(String(unit.display_conversion), { x: sample });
-                const back = Number(evaluateExpression(String(unit.main_unit_conversion), { x: shown }));
+                const shown = unit.display_conversion?.(sample) ?? sample;
+                const back = Number(unit.main_unit_conversion?.(shown));
                 expect(back, `${configKey} ${unit.display_name}`).to.be.closeTo(sample, sample * 0.01);
             }
         }

@@ -3,7 +3,6 @@
 const { expect } = require('chai');
 const sinon = require('sinon');
 const proxyquire = require('proxyquire');
-const Parser = require('expr-eval').Parser;
 
 const { PROT_WU, PROT_EW, DATAFIELDS, COMMANDS } = require('./lib/constants');
 const Listener = require('./lib/listener');
@@ -97,20 +96,15 @@ describe('ioBroker.sainlogic', () => {
         });
 
         it('converts rain accurately between inches and mm', () => {
-            const parser = new Parser();
             const dailyrain = fieldById('dailyrain');
             const inUnit = dailyrain.units?.find(u => u.display_name === 'in');
             if (!inUnit) {
                 throw new Error('dailyrain has no "in" unit');
             }
-            const toMm = parser.parse(String(dailyrain.listener_conversion));
-            const toIn = parser.parse(String(inUnit.display_conversion));
-            const backToMm = parser.parse(String(inUnit.main_unit_conversion));
-
-            expect(toMm.evaluate({ x: 1 })).to.equal(25.4);
-            expect(toIn.evaluate({ x: 25.4 })).to.equal(1);
-            expect(toIn.evaluate({ x: 1 })).to.equal(0.04);
-            expect(backToMm.evaluate({ x: 1 })).to.equal(25.4);
+            expect(dailyrain.listener_conversion?.('1')).to.equal(25.4);
+            expect(inUnit.display_conversion?.(25.4)).to.equal(1);
+            expect(inUnit.display_conversion?.(1)).to.equal(0.04);
+            expect(inUnit.main_unit_conversion?.(1)).to.equal(25.4);
         });
     });
 
@@ -264,7 +258,7 @@ describe('ioBroker.sainlogic', () => {
                 id: 'water_temp',
                 type: 'number',
                 gateway: 'water_temp',
-                gateway_conversion: 'x + 1',
+                gateway_conversion: x => Number(x) + 1,
             };
             const origFind = gw.findDataFieldByID.bind(gw);
             sinon.stub(gw, 'findDataFieldByID').callsFake(id => (id === 'water_temp' ? fakeField : origFind(id)));
@@ -532,10 +526,34 @@ describe('ioBroker.sainlogic', () => {
             expect(adapter.setStates.firstCall.args[1]['info.softwaretype']).to.equal('EasyWeatherV1.6.4');
         });
 
-        it('restricts disallowed operators in evaluateExpression', () => {
-            const { evaluateExpression } = require('./lib/expressions');
-            expect(evaluateExpression('roundTo((x * (9/5)) + 32, 1)', { x: 20 })).to.equal(68);
-            expect(() => evaluateExpression('x = 1', { x: 2 })).to.throw();
+        it('rounds and converts like the former expression parser', () => {
+            const { roundTo, timestamp_convert, C_to_F, div10, dms_to_kmh } = require('./lib/conversions');
+            expect(roundTo(1.005, 2)).to.equal(1.01);
+            expect(roundTo(2.675, 2)).to.equal(2.68);
+            expect(roundTo('12.34', 1)).to.equal(12.3);
+            expect(roundTo(12.5)).to.equal(13);
+            expect(C_to_F(20)).to.equal(68);
+            expect(C_to_F('-40')).to.equal(-40);
+            expect(div10(123)).to.equal(12.3);
+            expect(dms_to_kmh(55)).to.equal(19.8);
+            expect(timestamp_convert(0x0b1e)).to.equal('11:30');
+        });
+
+        it('defines every conversion as a function', () => {
+            for (const field of DATAFIELDS) {
+                for (const key of ['listener_conversion', 'scheduler_conversion', 'gateway_conversion']) {
+                    if (field[key] != null) {
+                        expect(field[key], `${field.id}.${key}`).to.be.a('function');
+                    }
+                }
+                for (const unit of field.units ?? []) {
+                    for (const key of ['display_conversion', 'main_unit_conversion']) {
+                        if (unit[key] != null) {
+                            expect(unit[key], `${field.id}.${unit.display_name}.${key}`).to.be.a('function');
+                        }
+                    }
+                }
+            }
         });
     });
 });
