@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "sainlogic",
-    "version": "1.6.0",
+    "version": "1.6.1",
     "news": {
+      "1.6.1": {
+        "en": "Removed empty min/max limits stored by 1.3.0 (e.g. `soilad`), which caused \"greater than max null\" warnings on every update (#395)\nRaised the solar radiation plausibility limit to 250000 lx so real readings above 200000 lx are accepted; the saturated value 300000 lx is still rejected (#395)",
+        "de": "Leere Min/Max-Grenzen aus Version 1.3.0 entfernt (z. B. `soilad`), die bei jedem Update die Warnung \"greater than max null\" verursachten (#395)\nPlausibilitätsgrenze der Sonneneinstrahlung auf 250000 lx erhöht, damit echte Messwerte über 200000 lx akzeptiert werden; der Sättigungswert 300000 lx wird weiterhin verworfen (#395)",
+        "ru": "Убраны пустые минимальные и максимальные ограничения, сохраненные в версии 1.3.0 (например, `soilad`), из-за чего при каждом обновлении появлялись предупреждения «больше, чем максимальное значение null» (#395)\nУвеличен предел вероятности солнечного излучения до 250 000 лк, поэтому реальные показания выше 200 000 лк принимаются; значение насыщения 300 000 лк по-прежнему отклоняется (#395)",
+        "pt": "Removidos os limites mín./máx. vazios gravados pela versão 1.3.0 (ex. `soilad`), que causavam o aviso \"greater than max null\" a cada atualização (#395)\nAumentou o limite de plausibilidade da radiação solar para 250.000 lx, aceitando valores reais acima de 200.000 lx; o valor saturado 300000 lx ainda é rejeitado (#395)",
+        "nl": "De lege min/max-limieten verwijderd die zijn opgeslagen in 1.3.0 (bijv. `soilad`), waardoor bij elke update de waarschuwing „groter dan max nul” werd gegeven (#395)\nDe plausibiliteitsgrens voor zonnestraling is verhoogd naar 250000 lx, zodat reële waarden van meer dan 200000 lx worden geaccepteerd; de verzadigde waarde 300000 lx wordt nog steeds afgewezen (#395)",
+        "fr": "Suppression des limites min/max vides enregistrées par la version 1.3.0 (par ex. `soilad`), qui provoquaient l'avertissement \"greater than max null\" à chaque mise à jour (#395)\nLimite de plausibilité du rayonnement solaire relevée à 250000 lx afin d'accepter les mesures réelles supérieures à 200000 lx ; la valeur saturée de 300000 lx est toujours rejetée (#395)",
+        "it": "Rimossi i limiti min/max vuoti salvati dalla versione 1.3.0 (ad es. `soilad`), che causavano l'avviso \"greater than max null\" a ogni aggiornamento (#395)\nAumentato il limite di plausibilità della radiazione solare a 250000 lx, così le letture reali superiori a 200000 lx vengono accettate; il valore di saturazione 300000 lx viene ancora scartato (#395)",
+        "es": "Se eliminaron los límites mín./máx. vacíos guardados por la versión 1.3.0 (p. ej., `soilad`), que provocaban la advertencia \"greater than max null\" en cada actualización (#395)\nSe aumentó el límite de plausibilidad de la radiación solar a 250000 lx para aceptar lecturas reales superiores a 200000 lx; el valor saturado de 300000 lx se sigue rechazando (#395)",
+        "pl": "Usunięto puste limity min/max zapisane przez 1.3.0 (np. `soilad`), co powodowało ostrzeżenia „większe niż max null” przy każdej aktualizacji (#395)\nPodniesiono granicę wiarygodności promieniowania słonecznego do 250000 lx, więc rzeczywiste odczyty powyżej 200000 lx są akceptowane; wartość nasycona 300000 lx jest nadal odrzucona (#395)",
+        "uk": "Вилучено порожні мінімальні/максимальні обмеження, збережені в 1.3.0 (наприклад, `soilad`), що викликало попередження «більше, ніж макс нуль» при кожному оновленні (#395)\nПіднято межу правдоподібності сонячного випромінювання до 250000 lx, тому реальні показання вище 200000 lx приймаються; насичене значення 300000 lx все ще відхиляється (#395)",
+        "zh-cn": "移除了 1.3.0 中存储的空的最小/最大限制（例如 `soilad`），这会在每次更新时导致 “大于最大空值” 警告 (#395)\n将太阳辐射合理性极限提高到 250000 lx，因此可以接受 200000 lx 以上的实际读数；饱和值 300000 lx 仍被拒绝 (#395)"
+      },
       "1.6.0": {
         "en": "Updated binary-parser to 3.0.0; Node.js 22.12 or newer is required now\nListener: values the station reports as -9999 for sensors that are not connected are discarded instead of producing warnings on every update (#171)",
         "de": "binary-parser auf 3.0.0 aktualisiert; Node.js 22.12 oder neuer ist jetzt erforderlich\nListener: Werte, die die Station für nicht angeschlossene Sensoren als -9999 meldet, werden verworfen, statt bei jedem Update Warnungen zu erzeugen (#171)",
@@ -80,19 +93,6 @@
         "pl": "#343 Napraw mapowanie wilgotności\n#339 aktualizuj rolę dla last_update\nS4036 dodaj .vscode do repozytorium\nS5004 zmień setInterval\nZmieniono domyślną wartość W1130 dla last_udpate",
         "uk": "#343 Виправлено відображення вологості\nРоль оновлення #339 для останнього оновлення\nS4036 додайте .vscode до репозиторію\nS5004 зміна набору Інтервал\nЗначення за замовчуванням W1130 змінено для last_udpate",
         "zh-cn": "#343 修复湿度映射\n#339 更新last_update的角色\nS4036 将 .vscode 添加到存储库\nS5004 更改 setInterval\nlast_udpate 的 W1130 默认值已更改"
-      },
-      "1.2.10": {
-        "en": "#341: Fix No unit definition found on target",
-        "de": "#341: Behebung des Problems, dass auf dem Ziel keine Einheitendefinition gefunden wurde",
-        "ru": "#341: Исправлена ошибка \"Определение юнита не найдено на целевом устройстве\"",
-        "pt": "#341: Corrigir \"Nenhuma definição de unidade encontrada no destino\"",
-        "nl": "#341: Oplossing voor 'Geen eenheidsdefinitie gevonden op doel'",
-        "fr": "#341 : Correction : Aucune définition d’unité trouvée sur la cible",
-        "it": "#341: Correzione Nessuna definizione di unità trovata sul target",
-        "es": "#341: Corrección: No se encontró ninguna definición de unidad en el destino.",
-        "pl": "#341: Naprawiono błąd „Nie znaleziono definicji jednostki na celu”",
-        "uk": "#341: Виправлення: Не знайдено визначення одиниці у цілі",
-        "zh-cn": "#341：修复目标上未找到单位定义的问题"
       }
     },
     "tier": 3,

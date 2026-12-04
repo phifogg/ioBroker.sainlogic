@@ -96,6 +96,10 @@ Fixed outdoor humidity
 ### 0.6.2
 
 Added additional sensor support
+## 1.2.12 (2026-11-02)
+- #374 Change type if info
+- Dependabot updates
+
 ## 1.2.11 (2026-09-12)
 - #343 Fix humidity mapping
 - #339 update role for last_update
