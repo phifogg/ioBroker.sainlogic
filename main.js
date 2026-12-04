@@ -310,13 +310,26 @@ class Sainlogic extends utils.Adapter {
                     // fixed units without a configurable display unit, e.g. depth_ch (mm) / ldsbatt (V)
                     commonUpdate.unit = attrdef.unit ?? '';
                 }
+                /** @type {('min' | 'max')[]} */
+                const staleNullLimits = [];
                 for (const key of /** @type {const} */ (['min', 'max'])) {
                     // limits in display unit, e.g. after tightening limits or for °F / inch users
                     if (limits[key] != null && obj.common?.[key] !== limits[key]) {
                         commonUpdate[key] = limits[key];
+                    } else if (limits[key] == null && obj.common && key in obj.common && obj.common[key] == null) {
+                        // 1.3.0 stored "max": null (e.g. soilad), which js-controller treats as 0 (#395)
+                        staleNullLimits.push(key);
                     }
                 }
-                if (Object.keys(commonUpdate).length) {
+                if (staleNullLimits.length) {
+                    // extendObject cannot remove keys, so rewrite the whole object
+                    this.log.info(`Removing empty ${staleNullLimits.join('/')} limits of ${obj_id}`);
+                    const common = { ...obj.common, ...commonUpdate };
+                    for (const key of staleNullLimits) {
+                        delete common[key];
+                    }
+                    await this.setObjectAsync(obj_id, /** @type {ioBroker.StateObject} */ ({ ...obj, common }));
+                } else if (Object.keys(commonUpdate).length) {
                     this.log.info(`Updating metadata of ${obj_id}: ${JSON.stringify(commonUpdate)}`);
                     await this.extendObjectAsync(obj_id, { common: commonUpdate });
                 }
