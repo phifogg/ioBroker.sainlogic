@@ -147,6 +147,7 @@ Station does not answer to scheduler commands, so only listener mode is supporte
 - (@GermanBluefox) The used listener port is reported to js-controller 8, which warns when a port is used twice
 - New state `info.fields` lists every field received from the station, including fields the adapter does not support yet (first step towards a field editor in the admin UI)
 - Wunderground protocol: the station time (`dateutc`) is now written to `info.dateutc` like for Ecowitt
+- Admin settings are translated into all languages; unused translation keys of the old admin page removed
 - New tab 'Fields': choose which fields are written (all known fields or only fields enabled in a table), switch off whole channel groups and load the received fields into the table
 
 ### 1.6.1 (2026-12-04)
