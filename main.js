@@ -13,6 +13,7 @@ const utils = require('@iobroker/adapter-core');
 const Listener = require('./lib/listener');
 const Scheduler = require('./lib/scheduler');
 const FieldRegistry = require('./lib/fieldregistry');
+const { FieldFilter, mergeFieldTable, FIELD_MODE_TABLE } = require('./lib/fieldfilter');
 const { DATAFIELDS } = require('./lib/constants');
 
 class Sainlogic extends utils.Adapter {
@@ -212,6 +213,13 @@ class Sainlogic extends utils.Adapter {
         await this.migrateTemperatureUnit();
         await this.migrateTemperatureDatapoints();
         await this.fieldRegistry.load();
+        this.fieldFilter = new FieldFilter(this.config);
+        if (this.fieldFilter.mode === FIELD_MODE_TABLE) {
+            this.log.info(`Field mode "table": writing ${this.fieldFilter.enabledRows} enabled fields only`);
+            if (!this.fieldFilter.enabledRows) {
+                this.log.warn('Field mode "table" is active, but no field is enabled in the field table');
+            }
+        }
 
         if (this.config.scheduler_active == true) {
             this.log.info('Starting Scheduler');
@@ -409,6 +417,14 @@ class Sainlogic extends utils.Adapter {
                 // every raw key received so far, with mapping, target states and last value
                 response = { fields: this.fieldRegistry.list() };
                 break;
+            case 'loadFields': {
+                // "Load fields from station" button: the admin sends the current (maybe unsaved) table and mode
+                const data = obj.message && typeof obj.message === 'object' ? obj.message : {};
+                const table = Array.isArray(data.table) ? data.table : this.config.field_table;
+                const mode = typeof data.mode === 'string' ? data.mode : this.config.field_mode;
+                response = { native: { field_table: mergeFieldTable(table, this.fieldRegistry.list(), mode) } };
+                break;
+            }
             default:
                 this.log.warn(`Unknown message command: ${obj.command}`);
                 response = { error: `Unknown command: ${obj.command}` };

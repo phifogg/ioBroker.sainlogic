@@ -112,7 +112,10 @@ Building blocks available in jsonConfig (admin >= 7.6.20): `table` (rows in `nat
   - Cleanup: list disabled states and states not updated for X days, delete after confirmation (`delObjectAsync`); warn that history data and scripts are bound to the old ID.
   - Split into 3 PRs: (a) registry + `onMessage`, (b) table + mode/group switches + "Load fields" button, (c) cleanup. Table rows keyed by source (`wunderground` | `ecowitt` | `scheduler` | `gateway`) + raw key; scheduler uses the binary field name.
   - [x] (a) `lib/fieldregistry.js`: every received key → `info.fields` (debounced, max. 1 write/min, flushed on unload); entry `{ source, key, datafield, targets, sample, firstSeen, lastSeen }`, `sample: null` for "no value" (`-9999` / `0xffff…`), credentials (`ID`, `PASSWORD`, `PASSKEY`) redacted; unmapped keys logged once; `messagebox` + `onMessage` command `getFields`.
-  - [ ] (b) mapping table, mode switch, channel group switches, "Load fields from station" button.
+  - [x] (b) mapping table, mode switch, channel group switches, "Load fields from station" button.
+    - `lib/fieldfilter.js`: precedence group switch → table row → mode; filter applied in listener / scheduler / gateway after the registry records the key (disabled fields stay visible in `info.fields`). `info.last_listener_update` is always written.
+    - Group switches only for `weather.current`, `weather.daily`, `weather.info`: max/min channels are written only by the scheduler and already switched by `ws_getmax` / `ws_getmin` / `ws_getmaxdaily` / `ws_getmindaily`.
+    - "Load fields" sends the unsaved table + mode via `jsonData`; new rows are enabled in mode `all`, disabled in mode `table`. Info columns (datapoint, states, last value, last received) are read-only and stored in `native.field_table`.
   - [ ] (c) cleanup of disabled / stale states.
 - [ ] **Phase 2: map unknown keys**
   - Map unmapped WU/Ecowitt keys to own states with type (number/string), unit and a conversion chosen from the existing formulas (in→mm, °F→°C, mph→km/h, …) instead of free-text expressions.
