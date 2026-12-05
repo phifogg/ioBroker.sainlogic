@@ -12,6 +12,7 @@ const utils = require('@iobroker/adapter-core');
 // Load your modules here, e.g.:
 const Listener = require('./lib/listener');
 const Scheduler = require('./lib/scheduler');
+const FieldRegistry = require('./lib/fieldregistry');
 const { DATAFIELDS } = require('./lib/constants');
 
 class Sainlogic extends utils.Adapter {
@@ -24,9 +25,9 @@ class Sainlogic extends utils.Adapter {
             name: 'sainlogic',
         });
         this.knownDatapoints = new Set();
+        this.fieldRegistry = new FieldRegistry(this);
         this.on('ready', this.onReady.bind(this));
-        //this.on('objectChange', this.onObjectChange.bind(this));
-        // this.on('message', this.onMessage.bind(this));
+        this.on('message', this.onMessage.bind(this));
         this.on('unload', this.onUnload.bind(this));
     }
 
@@ -210,6 +211,7 @@ class Sainlogic extends utils.Adapter {
 
         await this.migrateTemperatureUnit();
         await this.migrateTemperatureDatapoints();
+        await this.fieldRegistry.load();
 
         if (this.config.scheduler_active == true) {
             this.log.info('Starting Scheduler');
@@ -390,6 +392,33 @@ class Sainlogic extends utils.Adapter {
         }
     }
 
+    /**
+     * Handles sendTo messages, e.g. from the admin UI.
+     *
+     * @param {ioBroker.Message} obj Message object
+     */
+    onMessage(obj) {
+        if (typeof obj !== 'object' || !obj.command) {
+            return;
+        }
+
+        /** @type {object} */
+        let response;
+        switch (obj.command) {
+            case 'getFields':
+                // every raw key received so far, with mapping, target states and last value
+                response = { fields: this.fieldRegistry.list() };
+                break;
+            default:
+                this.log.warn(`Unknown message command: ${obj.command}`);
+                response = { error: `Unknown command: ${obj.command}` };
+        }
+
+        if (obj.callback) {
+            this.sendTo(obj.from, obj.command, response, obj.callback);
+        }
+    }
+
     // taken from https://www.programmieraufgaben.ch/aufgabe/windrichtung-bestimmen/ibbn2e7d
     getHeading(degrees, precision) {
         this.log.debug(`Determining wind heading for ${degrees} and precision ${precision}`);
@@ -449,6 +478,8 @@ class Sainlogic extends utils.Adapter {
             if (this.listener) {
                 await this.listener.stop();
             }
+            // persist keys received since the last debounced write
+            await this.fieldRegistry.save();
             this.log.info('Sainlogic Adapter gracefully shut down...');
             callback();
         } catch (e) {

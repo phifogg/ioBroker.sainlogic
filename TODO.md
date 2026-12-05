@@ -110,6 +110,10 @@ Building blocks available in jsonConfig (admin >= 7.6.20): `table` (rows in `nat
   - Group switches for `current` / `maxvalues` / `minvalues` / `daily` channels instead of single rows.
   - `sendTo` button "Load fields from station" fills the table from the registry.
   - Cleanup: list disabled states and states not updated for X days, delete after confirmation (`delObjectAsync`); warn that history data and scripts are bound to the old ID.
+  - Split into 3 PRs: (a) registry + `onMessage`, (b) table + mode/group switches + "Load fields" button, (c) cleanup. Table rows keyed by source (`wunderground` | `ecowitt` | `scheduler` | `gateway`) + raw key; scheduler uses the binary field name.
+  - [x] (a) `lib/fieldregistry.js`: every received key → `info.fields` (debounced, max. 1 write/min, flushed on unload); entry `{ source, key, datafield, targets, sample, firstSeen, lastSeen }`, `sample: null` for "no value" (`-9999` / `0xffff…`), credentials (`ID`, `PASSWORD`, `PASSKEY`) redacted; unmapped keys logged once; `messagebox` + `onMessage` command `getFields`.
+  - [ ] (b) mapping table, mode switch, channel group switches, "Load fields from station" button.
+  - [ ] (c) cleanup of disabled / stale states.
 - [ ] **Phase 2: map unknown keys**
   - Map unmapped WU/Ecowitt keys to own states with type (number/string), unit and a conversion chosen from the existing formulas (in→mm, °F→°C, mph→km/h, …) instead of free-text expressions.
 - [ ] **Phase 3 (optional): custom target IDs / React editor**
@@ -124,7 +128,7 @@ Building blocks available in jsonConfig (admin >= 7.6.20): `table` (rows in `nat
   - Use the ioBroker Sentry plugin (`@iobroker/plugin-sentry`, ships with js-controller) so uncaught exceptions and unhandled rejections of the adapter are reported automatically.
   - Request a Sentry DSN for the adapter from the ioBroker team (sentry.iobroker.net) or use an own Sentry project.
   - Add `common.plugins.sentry` with `dsn` to `io-package.json`; optionally set `pathWhitelist` / `errorBlacklist` to filter noise (e.g. `EADDRINUSE` from a wrongly configured listener port, `ECONNREFUSED` / timeouts from an unreachable station).
-  - Report caught errors that indicate bugs (e.g. in `verify_datapoint`, `Scheduler` frame parsing, `evaluateExpression`) via `this.getPluginInstance('sentry')?.getSentryObject()?.captureException(err)`; do not report expected network or configuration errors.
+  - Report caught errors that indicate bugs (e.g. in `verify_datapoint`, `Scheduler` frame parsing) via `this.getPluginInstance('sentry')?.getSentryObject()?.captureException(err)`; do not report expected network or configuration errors.
   - Add the mandatory Sentry notice to `README.md` (what is reported, how to disable it via the `iobroker plugin disable sentry` / admin host settings).
 
 ---
