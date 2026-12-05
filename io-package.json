@@ -140,6 +140,7 @@
     "readme": "https://github.com/phifogg/ioBroker.sainlogic/blob/master/README.md",
     "loglevel": "info",
     "mode": "daemon",
+    "declareUsedResources": true,
     "type": "weather",
     "compact": true,
     "connectionType": "local",
