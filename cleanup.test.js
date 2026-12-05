@@ -416,6 +416,17 @@ describe('Guide links', () => {
         }
     });
 
+    it('embeds only existing images', () => {
+        for (const lang of ['de', 'en']) {
+            const guide = fs.readFileSync(`./docs/${lang}/README.md`, 'utf8');
+            const images = [...guide.matchAll(/!\[[^\]]*\]\(([^)]+)\)/g)].map(m => m[1]);
+            expect(images, lang).to.not.be.empty;
+            for (const image of images) {
+                expect(fs.existsSync(`./docs/${lang}/${image}`), `${lang}: ${image}`).to.equal(true);
+            }
+        }
+    });
+
     it('uses only anchors that exist in the guides', () => {
         for (const lang of ['de', 'en']) {
             const guide = fs.readFileSync(`./docs/${lang}/README.md`, 'utf8');

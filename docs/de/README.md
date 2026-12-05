@@ -23,7 +23,9 @@ Ein **Feld** ist ein einzelner Wert, den die Station liefert, z. B. die Außente
 | `scheduler`    | Scheduler: Der Adapter fragt die Station im eingestellten Intervall per TCP ab, nur die angehakten Abfragen. | `indoortemp`, `solarradiation`       |
 | `gateway`      | Der Adapter fragt das Ecowitt-Gateway (WFC01-Bewässerungstimer) ab.                                          | `water_temp`, `flow_velocity`        |
 
-Der Adapter merkt sich **jedes Feld, das je bei ihm angekommen ist**, im Datenpunkt `info.fields`: Quelle, Stationsschlüssel, zugeordneter Datenpunkt, Ziel-Datenpunkte, letzter Rohwert und wann das Feld zuerst und zuletzt empfangen wurde. Die Liste wird höchstens einmal pro Minute gespeichert, übersteht Neustarts und wird nicht automatisch bereinigt.
+Der Adapter merkt sich **jedes Feld, das je bei ihm angekommen ist**, im Datenpunkt `info.fields`: Quelle, Stationsschlüssel, zugeordneter Datenpunkt, Ziel-Datenpunkte, letzter Rohwert und wann das Feld zuerst und zuletzt empfangen wurde. Die Liste wird höchstens einmal pro Minute gespeichert, übersteht Neustarts und wird nicht automatisch bereinigt. Im Objektbaum siehst du sie über den Stift-Button von `info.fields`:
+
+![info.fields im Objektbaum](../img/info-fields.png)
 
 Wichtig:
 
@@ -36,6 +38,8 @@ Wichtig:
 <a id="fields"></a>
 
 ## Tab „Felder“
+
+![Tab „Felder“](../img/fields-tab.png)
 
 ### Feldmodus
 
@@ -88,9 +92,14 @@ Der Tab findet Datenpunkte, die der Adapter nicht mehr schreibt, und löscht sie
     - **Nicht aktualisiert**: Seit mehr als der angegebenen Anzahl Tage kein neuer Wert.
     - **Nie aktualisiert**: Der Datenpunkt hat gar keinen Wert.
     - **Keine Felddefinition**: Der Datenpunkt gehört zu einem Feld, das der Adapter nicht mehr kennt.
+
+    ![Tab „Aufräumen“ mit Suchergebnis](../img/cleanup-tab.png)
+
 3. Prüfe die Liste. Die Spalte **Benutzt von** zeigt andere Adapter mit Einstellungen für diesen Datenpunkt, z. B. `sql.0` oder `history.0` für eine Historie. Solche Datenpunkte sind **nicht** vorausgewählt.
 4. Setze oder entferne die Haken in der Spalte **Löschen**. Tipp: Mit dem Export-Button der Tabelle sicherst du die Liste vorher als CSV.
 5. Klicke auf **Ausgewählte Datenpunkte löschen** und bestätige die Warnung.
+
+    ![Bestätigung vor dem Löschen](../img/cleanup-confirm.png)
 
 Was dabei passiert:
 

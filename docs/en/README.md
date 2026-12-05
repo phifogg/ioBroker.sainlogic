@@ -4,6 +4,8 @@ This guide explains the tabs **Fields** and **Cleanup** in the instance settings
 
 [Deutsche Version](../de/README.md)
 
+The screenshots show the admin in German; the English labels are quoted in the text.
+
 - [Basics: where do the fields come from?](#basics)
 - [Tab "Fields"](#fields)
 - [Tab "Cleanup"](#cleanup)
@@ -23,7 +25,9 @@ A **field** is a single value delivered by the station, e.g. the outdoor tempera
 | `scheduler`    | Scheduler: the adapter queries the station via TCP in the configured interval, only the selected queries. | `indoortemp`, `solarradiation`       |
 | `gateway`      | The adapter queries the Ecowitt gateway (WFC01 water timer).                                              | `water_temp`, `flow_velocity`        |
 
-The adapter keeps **every field it has ever received** in the state `info.fields`: source, station key, mapped datapoint, target states, last raw value and when the field was first and last received. The list is written at most once per minute, survives restarts and is not cleaned up automatically.
+The adapter keeps **every field it has ever received** in the state `info.fields`: source, station key, mapped datapoint, target states, last raw value and when the field was first and last received. The list is written at most once per minute, survives restarts and is not cleaned up automatically. In the object browser you can open it with the pencil button of `info.fields`:
+
+![info.fields in the object browser](../img/info-fields.png)
 
 Important:
 
@@ -36,6 +40,8 @@ Important:
 <a id="fields"></a>
 
 ## Tab "Fields"
+
+![Tab "Fields"](../img/fields-tab.png)
 
 ### Field mode
 
@@ -88,9 +94,14 @@ The tab finds states the adapter no longer writes and deletes them after confirm
     - **Not updated**: no new value for more than the given number of days.
     - **Never updated**: the state has no value at all.
     - **No field definition**: the state belongs to a field the adapter does not know any more.
+
+    ![Tab "Cleanup" with search result](../img/cleanup-tab.png)
+
 3. Check the list. The column **Used by** shows other adapters with settings for the state, e.g. `sql.0` or `history.0` for history. Such states are **not** preselected.
 4. Set or clear the checkboxes in the column **Delete**. Tip: save the list as CSV first with the export button of the table.
 5. Click **Delete selected states** and confirm the warning.
+
+    ![Confirmation before deleting](../img/cleanup-confirm.png)
 
 What happens:
 
