@@ -14,6 +14,11 @@ const Listener = require('./lib/listener');
 const Scheduler = require('./lib/scheduler');
 const FieldRegistry = require('./lib/fieldregistry');
 const { FieldFilter, mergeFieldTable, FIELD_MODE_TABLE } = require('./lib/fieldfilter');
+const { findObsoleteStates } = require('./lib/cleanup');
+const { instanceObjects } = require('./io-package.json');
+
+// states created from io-package.json belong to the adapter itself and are never offered for deletion
+const PROTECTED_STATE_IDS = new Set(instanceObjects.filter(obj => obj.type === 'state').map(obj => obj._id));
 const { DATAFIELDS } = require('./lib/constants');
 
 class Sainlogic extends utils.Adapter {
@@ -405,11 +410,31 @@ class Sainlogic extends utils.Adapter {
      *
      * @param {ioBroker.Message} obj Message object
      */
-    onMessage(obj) {
+    async onMessage(obj) {
         if (typeof obj !== 'object' || !obj.command) {
             return;
         }
 
+        /** @type {object} */
+        let response;
+        try {
+            response = await this.handleMessage(obj);
+        } catch (error) {
+            this.log.error(`Error handling message ${obj.command}: ${error}`);
+            response = { error: String(error) };
+        }
+
+        if (obj.callback) {
+            this.sendTo(obj.from, obj.command, response, obj.callback);
+        }
+    }
+
+    /**
+     * @param {ioBroker.Message} obj Message object
+     * @returns {Promise<object>} response
+     */
+    async handleMessage(obj) {
+        const data = obj.message && typeof obj.message === 'object' ? obj.message : {};
         /** @type {object} */
         let response;
         switch (obj.command) {
@@ -419,20 +444,82 @@ class Sainlogic extends utils.Adapter {
                 break;
             case 'loadFields': {
                 // "Load fields from station" button: the admin sends the current (maybe unsaved) table and mode
-                const data = obj.message && typeof obj.message === 'object' ? obj.message : {};
                 const table = Array.isArray(data.table) ? data.table : this.config.field_table;
                 const mode = typeof data.mode === 'string' ? data.mode : this.config.field_mode;
                 response = { native: { field_table: mergeFieldTable(table, this.fieldRegistry.list(), mode) } };
+                break;
+            }
+            case 'findObsoleteStates':
+                // "Find obsolete states" button
+                response = { native: { cleanup_list: await this.findObsoleteStates(data.days) } };
+                break;
+            case 'deleteObsoleteStates': {
+                // "Delete selected states" button: the admin sends the current list with the selection
+                const list = Array.isArray(data.list) ? data.list : [];
+                response = { native: { cleanup_list: await this.deleteObsoleteStates(list, data.days) } };
                 break;
             }
             default:
                 this.log.warn(`Unknown message command: ${obj.command}`);
                 response = { error: `Unknown command: ${obj.command}` };
         }
+        return response;
+    }
 
-        if (obj.callback) {
-            this.sendTo(obj.from, obj.command, response, obj.callback);
+    /**
+     * Lists states that are switched off, outdated or no longer defined (based on the running configuration).
+     *
+     * @param {unknown} days states not updated for more days are outdated
+     * @returns {Promise<import('./lib/cleanup').CleanupRow[]>} obsolete states
+     */
+    async findObsoleteStates(days) {
+        const objects = await this.getAdapterObjectsAsync();
+        const states = await this.getStatesAsync('*');
+        return findObsoleteStates({
+            namespace: this.namespace,
+            objects,
+            states,
+            protectedIds: PROTECTED_STATE_IDS,
+            config: this.config,
+            filter: this.fieldFilter ?? new FieldFilter(this.config),
+            fields: this.fieldRegistry.list(),
+            days: Number(days),
+        });
+    }
+
+    /**
+     * Deletes the selected states of the list, but only those that are still obsolete.
+     *
+     * @param {Partial<import('./lib/cleanup').CleanupRow>[]} list list shown in the admin, with selection
+     * @param {unknown} days threshold the list was created with
+     * @returns {Promise<import('./lib/cleanup').CleanupRow[]>} list after deletion
+     */
+    async deleteObsoleteStates(list, days) {
+        const selected = new Set(list.filter(row => row?.delete === true).map(row => row.id));
+        // search again: a state may have been updated or switched on since the list was created
+        const current = await this.findObsoleteStates(days);
+        const toDelete = current.filter(row => selected.has(row.id));
+
+        const deleted = new Set();
+        for (const row of toDelete) {
+            try {
+                await this.delObjectAsync(row.id);
+                this.knownDatapoints.delete(row.id);
+                deleted.add(row.id);
+            } catch (error) {
+                this.log.error(`Could not delete ${row.id}: ${error}`);
+            }
         }
+        if (deleted.size) {
+            this.log.info(`Deleted ${deleted.size} obsolete states: ${[...deleted].join(', ')}`);
+        }
+        const skipped = [...selected].filter(id => !current.some(row => row.id === id));
+        if (skipped.length) {
+            this.log.info(`Kept ${skipped.length} selected states that are no longer obsolete: ${skipped.join(', ')}`);
+        }
+
+        // keep the selection of the remaining rows
+        return current.filter(row => !deleted.has(row.id)).map(row => ({ ...row, delete: selected.has(row.id) }));
     }
 
     // taken from https://www.programmieraufgaben.ch/aufgabe/windrichtung-bestimmen/ibbn2e7d

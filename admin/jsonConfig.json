@@ -363,13 +363,13 @@
                 "loadFields": {
                     "newLine": true,
                     "type": "sendTo",
-                    "label": "Load fields from station",
+                    "label": "Load received fields",
                     "command": "loadFields",
                     "jsonData": "{\"table\": ${JSON.stringify(data.field_table || [])}, \"mode\": \"${data.field_mode}\"}",
                     "useNative": true,
                     "showProcess": true,
                     "variant": "outlined",
-                    "help": "Adds every field received since the start of the instance (the instance must be running); existing switches are kept",
+                    "help": "Adds every field received so far (see info.fields) to the table, nothing is queried from the station; existing switches are kept. The instance must be running.",
                     "xs": 12,
                     "sm": 12,
                     "md": 6,
@@ -430,6 +430,155 @@
                     "md": 12,
                     "lg": 12,
                     "xl": 12
+                }
+            }
+        },
+        "cleanup": {
+            "type": "panel",
+            "label": "Cleanup",
+            "items": {
+                "cleanupIntro": {
+                    "type": "staticText",
+                    "text": "Shows the states that the adapter no longer writes: switched off in the field settings or by the scheduler commands, not updated for the given number of days, or without field definition. The search uses the saved settings of the running instance.",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "cleanup_days": {
+                    "newLine": true,
+                    "type": "number",
+                    "label": "Days without update",
+                    "min": 1,
+                    "default": 30,
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 3,
+                    "lg": 2,
+                    "xl": 2
+                },
+                "findObsoleteStates": {
+                    "type": "sendTo",
+                    "label": "Find obsolete states",
+                    "command": "findObsoleteStates",
+                    "jsonData": "{\"days\": ${Number(data.cleanup_days) || 30}}",
+                    "useNative": true,
+                    "showProcess": true,
+                    "variant": "outlined",
+                    "help": "The instance must be running",
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 4,
+                    "lg": 3,
+                    "xl": 3
+                },
+                "cleanup_list": {
+                    "newLine": true,
+                    "type": "table",
+                    "label": "Obsolete states",
+                    "noDelete": true,
+                    "export": true,
+                    "items": [
+                        {
+                            "type": "checkbox",
+                            "attr": "delete",
+                            "title": "Delete",
+                            "width": "8%",
+                            "default": false
+                        },
+                        {
+                            "type": "text",
+                            "attr": "id",
+                            "title": "State ID",
+                            "width": "40%",
+                            "readOnly": true,
+                            "filter": true,
+                            "sort": true
+                        },
+                        {
+                            "type": "select",
+                            "attr": "reason",
+                            "title": "Reason",
+                            "width": "18%",
+                            "disabled": true,
+                            "filter": true,
+                            "sort": true,
+                            "options": [
+                                {
+                                    "label": "Switched off",
+                                    "value": "switched_off"
+                                },
+                                {
+                                    "label": "Not updated",
+                                    "value": "stale"
+                                },
+                                {
+                                    "label": "Never updated",
+                                    "value": "never_updated"
+                                },
+                                {
+                                    "label": "No field definition",
+                                    "value": "unknown"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "text",
+                            "attr": "lastUpdate",
+                            "title": "Last update",
+                            "width": "17%",
+                            "readOnly": true,
+                            "sort": true
+                        },
+                        {
+                            "type": "text",
+                            "attr": "usedBy",
+                            "title": "Used by",
+                            "width": "17%",
+                            "readOnly": true
+                        }
+                    ],
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "cleanupHint": {
+                    "newLine": true,
+                    "type": "staticText",
+                    "text": "States with settings of other adapters (e.g. history) are not selected automatically. Deleting a state removes its value and these settings; recorded history data and scripts stay bound to the old ID.",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "deleteObsoleteStates": {
+                    "newLine": true,
+                    "type": "sendTo",
+                    "label": "Delete selected states",
+                    "command": "deleteObsoleteStates",
+                    "jsonData": "{\"list\": ${JSON.stringify(data.cleanup_list || [])}, \"days\": ${Number(data.cleanup_days) || 30}}",
+                    "useNative": true,
+                    "showProcess": true,
+                    "variant": "contained",
+                    "color": "secondary",
+                    "disabled": "!(data.cleanup_list || []).some(row => row.delete)",
+                    "confirm": {
+                        "title": "Delete states",
+                        "text": "The selected states are deleted. History data and scripts stay bound to the old IDs. Continue?",
+                        "ok": "Delete",
+                        "cancel": "Cancel",
+                        "type": "warning"
+                    },
+                    "help": "Only states that are still obsolete are deleted",
+                    "xs": 12,
+                    "sm": 6,
+                    "md": 4,
+                    "lg": 3,
+                    "xl": 3
                 }
             }
         }

@@ -297,7 +297,7 @@ describe('Sainlogic onMessage', () => {
         return adapter;
     }
 
-    it('answers getFields with the registry content', () => {
+    it('answers getFields with the registry content', async () => {
         const adapter = createSainlogicInstance();
         adapter.fieldRegistry.record(PROT_WU, 'tempf', {
             datafield: 'outdoortemp',
@@ -306,7 +306,7 @@ describe('Sainlogic onMessage', () => {
             now: 5,
         });
 
-        adapter.onMessage({ command: 'getFields', from: 'system.adapter.admin.0', callback: { id: 1 } });
+        await adapter.onMessage({ command: 'getFields', from: 'system.adapter.admin.0', callback: { id: 1 } });
 
         expect(adapter.sendTo).to.have.been.calledOnce;
         const [to, command, response] = adapter.sendTo.firstCall.args;
@@ -316,9 +316,9 @@ describe('Sainlogic onMessage', () => {
         expect(response.fields[0]).to.include({ source: PROT_WU, key: 'tempf', datafield: 'outdoortemp' });
     });
 
-    it('answers unknown commands with an error', () => {
+    it('answers unknown commands with an error', async () => {
         const adapter = createSainlogicInstance();
-        adapter.onMessage({ command: 'nope', from: 'system.adapter.admin.0', callback: { id: 1 } });
+        await adapter.onMessage({ command: 'nope', from: 'system.adapter.admin.0', callback: { id: 1 } });
         expect(adapter.sendTo.firstCall.args[2]).to.have.property('error');
     });
 });
