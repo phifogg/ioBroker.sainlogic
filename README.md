@@ -105,6 +105,12 @@ If you use an Ecowitt gateway with WFC01 water timers, enter the IP of the gatew
 
 In the tab 'Unit Settings' you can choose the display unit for rain (mm, in), temperature (°C, °F), pressure (hPa, inHg, mmHg), wind speed (km/h, mph, m/s, knots, fpm) and solar radiation (lx, W/m²). Existing datapoints and their current values are converted when the unit is changed.
 
+### Received fields
+
+The adapter records every field the station sends (listener, scheduler and gateway) in the state `info.fields` as JSON: source (`wunderground`, `ecowitt`, `scheduler`, `gateway`), raw key (e.g. `tempf`, `soilmoisture12`), mapped datapoint (`null` if the adapter does not know the field yet), target states, last value and when it was first/last received. Station credentials (`ID`, `PASSWORD`, `PASSKEY`) are stored without their value. The state is written at most once per minute.
+
+Unknown fields are logged once on info level. If your station sends a field the adapter does not support yet, please attach the matching entry of `info.fields` to an issue.
+
 ## Station specific infos
 
 ### Froggit DP1500
@@ -129,6 +135,7 @@ Station does not answer to scheduler commands, so only listener mode is supporte
 - Removed the unmaintained `expr-eval` dependency (security alerts without a fix); unit conversions are plain functions now
 - Display unit mph now uses the exact factor 1.60934 like the listener conversion
 - (@GermanBluefox) The used listener port is reported to js-controller 8, which warns when a port is used twice
+- New state `info.fields` lists every field received from the station, including fields the adapter does not support yet (first step towards a field editor in the admin UI)
 
 ### 1.6.1 (2026-12-04)
 - Removed empty min/max limits stored by 1.3.0 (e.g. `soilad`), which caused "greater than max null" warnings on every update (#395)

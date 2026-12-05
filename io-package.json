@@ -145,6 +145,7 @@
     "compact": true,
     "connectionType": "local",
     "dataSource": "push",
+    "messagebox": true,
     "adminUI": {
       "config": "json"
     },
@@ -229,6 +230,20 @@
         "read": true,
         "write": false,
         "def": ""
+      },
+      "native": {}
+    },
+    {
+      "_id": "info.fields",
+      "type": "state",
+      "common": {
+        "role": "json",
+        "name": "Fields received from the weather station",
+        "desc": "Every raw key received, with mapping, target states, last value and timestamps",
+        "type": "string",
+        "read": true,
+        "write": false,
+        "def": "[]"
       },
       "native": {}
     },
