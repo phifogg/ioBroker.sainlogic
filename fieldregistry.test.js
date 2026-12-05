@@ -156,11 +156,21 @@ describe('FieldRegistry', () => {
                 firstSeen: 1,
                 lastSeen: 2,
             },
+            {
+                source: PROT_WU,
+                key: 'rtfreq',
+                datafield: null,
+                targets: [],
+                sample: '5',
+                firstSeen: 1,
+                lastSeen: 2,
+                protocolKey: true,
+            },
             { key: 'no source' },
         ];
         const adapter = createAdapter({ getStateAsync: sinon.stub().resolves({ val: JSON.stringify(stored) }) });
         await adapter.fieldRegistry.load();
-        expect(adapter.fieldRegistry.list()).to.deep.equal([stored[0]]);
+        expect(adapter.fieldRegistry.list()).to.deep.equal([stored[1], stored[0]]);
 
         const broken = createAdapter({ getStateAsync: sinon.stub().resolves({ val: '{not json' }) });
         await broken.fieldRegistry.load();
@@ -194,6 +204,31 @@ describe('FieldRegistry data sources', () => {
         expect(entry(registry, PROT_WU, 'brandnewsensor')?.targets).to.deep.equal([]);
     });
 
+    it('records upload protocol parameters without reporting them as unmapped, and maps WU dateutc', () => {
+        const adapter = createAdapter();
+        const listener = new Listener('', 45000, '/update', PROT_WU, '', adapter);
+
+        // first update received from an EasyWeatherV1.7.6 station (2026-12-05)
+        const extracted = listener.extract_values({
+            ID: 'IMYSTATION1',
+            PASSWORD: 'secret',
+            action: 'updateraw',
+            realtime: '1',
+            rtfreq: '5',
+            dateutc: '2026-12-05 21:53:06',
+            tempf: '28.0',
+        });
+
+        const registry = adapter.fieldRegistry;
+        for (const key of ['ID', 'PASSWORD', 'action', 'realtime', 'rtfreq']) {
+            expect(entry(registry, PROT_WU, key), key).to.include({ datafield: null, protocolKey: true });
+        }
+        expect(entry(registry, PROT_WU, 'tempf')).to.not.have.property('protocolKey');
+        expect(entry(registry, PROT_WU, 'dateutc')).to.include({ datafield: 'dateutc' });
+        expect(extracted['info.dateutc']).to.equal('2026-12-05 21:53:06');
+        expect(adapter.log.info).to.not.have.been.calledWithMatch(/unmapped/);
+    });
+
     it('records Ecowitt keys under the ecowitt source', () => {
         const adapter = createAdapter();
         const listener = new Listener('', 45000, '/data/report', PROT_EW, '', adapter);
@@ -201,7 +236,11 @@ describe('FieldRegistry data sources', () => {
         listener.extract_values({ tempinf: '77', PASSKEY: 'ABCDEF' });
 
         expect(entry(adapter.fieldRegistry, PROT_EW, 'tempinf')).to.include({ datafield: 'indoortemp' });
-        expect(entry(adapter.fieldRegistry, PROT_EW, 'PASSKEY')).to.include({ datafield: null, sample: '***' });
+        expect(entry(adapter.fieldRegistry, PROT_EW, 'PASSKEY')).to.include({
+            datafield: null,
+            sample: '***',
+            protocolKey: true,
+        });
     });
 
     it('records scheduler fields by binary field name, with null sample for "no value" placeholders', () => {

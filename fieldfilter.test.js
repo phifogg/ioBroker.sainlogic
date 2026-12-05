@@ -179,6 +179,23 @@ describe('mergeFieldTable', () => {
         expect(table).to.deep.equal([{ enabled: true, source: PROT_WU, key: 'tempf' }]);
     });
 
+    it('leaves out upload protocol parameters', () => {
+        const withProtocolKey = [
+            ...fields,
+            {
+                source: PROT_WU,
+                key: 'PASSWORD',
+                datafield: null,
+                targets: [],
+                sample: '***',
+                firstSeen: 1,
+                lastSeen: 2,
+                protocolKey: true,
+            },
+        ];
+        expect(mergeFieldTable([], withProtocolKey, 'all').map(r => r.key)).to.not.include('PASSWORD');
+    });
+
     it('starts from an empty table', () => {
         expect(mergeFieldTable(undefined, fields, 'all')).to.have.length(4);
     });
