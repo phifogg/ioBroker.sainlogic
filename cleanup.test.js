@@ -394,3 +394,35 @@ describe('Admin translations', () => {
         }
     });
 });
+
+describe('Guide links', () => {
+    const fs = require('node:fs');
+    const jsonConfig = require('./admin/jsonConfig.json');
+
+    it('link to existing anchors of the German and English guide, one visible per language', () => {
+        for (const tab of ['fields', 'cleanup']) {
+            const items = jsonConfig.items[tab].items;
+            for (const lang of ['de', 'en']) {
+                const link = items[`guide_${tab}_${lang}`];
+                const match = /\/docs\/(de|en)\/README\.md#([a-z-]+)$/.exec(link.href);
+                expect(match?.[1], link.href).to.equal(lang);
+                const guide = fs.readFileSync(`./docs/${lang}/README.md`, 'utf8');
+                expect(guide, `${lang} anchor ${match?.[2]}`).to.include(`<a id="${match?.[2]}"></a>`);
+
+                const hidden = _system => new Function('_system', `return ${link.hidden}`)(_system);
+                expect(hidden({ language: 'de' }), `${tab} ${lang} for de`).to.equal(lang !== 'de');
+                expect(hidden({ language: 'fr' }), `${tab} ${lang} for fr`).to.equal(lang === 'de');
+            }
+        }
+    });
+
+    it('uses only anchors that exist in the guides', () => {
+        for (const lang of ['de', 'en']) {
+            const guide = fs.readFileSync(`./docs/${lang}/README.md`, 'utf8');
+            const anchors = new Set([...guide.matchAll(/<a id="([^"]+)"><\/a>/g)].map(m => m[1]));
+            for (const [, target] of guide.matchAll(/\]\(#([^)]+)\)/g)) {
+                expect(anchors, `${lang}: #${target}`).to.include(target);
+            }
+        }
+    });
+});
