@@ -116,7 +116,8 @@ Building blocks available in jsonConfig (admin >= 7.6.20): `table` (rows in `nat
     - `lib/fieldfilter.js`: precedence group switch → table row → mode; filter applied in listener / scheduler / gateway after the registry records the key (disabled fields stay visible in `info.fields`). `info.last_listener_update` is always written.
     - Group switches only for `weather.current`, `weather.daily`, `weather.info`: max/min channels are written only by the scheduler and already switched by `ws_getmax` / `ws_getmin` / `ws_getmaxdaily` / `ws_getmindaily`.
     - Upload protocol parameters (WU `ID` / `PASSWORD` / `action` / `realtime` / `rtfreq`, EW `PASSKEY`) are recorded with `protocolKey: true`, not logged as unmapped and left out of the table. WU `dateutc` now mapped to `info.dateutc` (found in the first live `info.fields`, 2026-12-05).
-    - "Load fields" sends the unsaved table + mode via `jsonData`; new rows are enabled in mode `all`, disabled in mode `table`. Info columns (datapoint, states, last value, last received) are read-only and stored in `native.field_table`.
+    - "Load fields" sends the unsaved table + mode via `jsonData`; new rows are enabled in mode `all`, disabled in mode `table`. Info columns (datapoint, target states) are read-only and stored in `native.field_table`.
+    - After the first live test: table is fixed (`noDelete`, only "Active" editable; this also hides CSV import), "States" renamed to "Target states" (admin's own translation "Zustände" won), last value / last received removed from the table (stale snapshots in the config; still in `info.fields`).
   - [ ] (c) cleanup of disabled / stale states.
 - [ ] **Phase 2: map unknown keys**
   - Map unmapped WU/Ecowitt keys to own states with type (number/string), unit and a conversion chosen from the existing formulas (in→mm, °F→°C, mph→km/h, …) instead of free-text expressions.

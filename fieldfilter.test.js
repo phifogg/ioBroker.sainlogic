@@ -140,8 +140,9 @@ describe('mergeFieldTable', () => {
 
     it('keeps existing switches and manual rows, adds new fields and refreshes the info columns', () => {
         const table = [
-            { enabled: false, source: PROT_WU, key: 'tempf', sample: 'old' },
-            { enabled: true, source: PROT_EW, key: 'manual', datafield: '' },
+            // saved with the first version of the tab, which also stored sample / lastSeen
+            { enabled: false, source: PROT_WU, key: 'tempf', sample: 'old', lastSeen: '2026-12-05 21:00' },
+            { enabled: true, source: PROT_EW, key: 'manual', datafield: '', sample: '1', lastSeen: '2026-12-05 21:00' },
         ];
         const merged = mergeFieldTable(table, fields, 'all');
 
@@ -158,15 +159,21 @@ describe('mergeFieldTable', () => {
             key: 'tempf',
             datafield: 'outdoortemp',
             targets: 'weather.current.outdoortemp',
-            sample: '68',
-            lastSeen: '2026-12-05 21:45',
         });
-        expect(merged.find(r => r.key === 'intemp')).to.include({
+        expect(merged.find(r => r.key === 'manual')).to.deep.equal({
             enabled: true,
-            targets: 'weather.current.indoortemp, weather.maxvalues.absolut.indoortemp',
-            sample: '215',
+            source: PROT_EW,
+            key: 'manual',
+            datafield: '',
+            targets: '',
         });
-        expect(merged.find(r => r.key === 'temp10f')?.sample).to.equal('');
+        expect(merged.find(r => r.key === 'intemp')).to.deep.equal({
+            enabled: true,
+            source: 'scheduler',
+            key: 'intemp',
+            datafield: 'indoortemp',
+            targets: 'weather.current.indoortemp, weather.maxvalues.absolut.indoortemp',
+        });
         expect(merged.find(r => r.key === 'newsensor')?.datafield).to.equal('');
     });
 
@@ -194,6 +201,9 @@ describe('mergeFieldTable', () => {
             },
         ];
         expect(mergeFieldTable([], withProtocolKey, 'all').map(r => r.key)).to.not.include('PASSWORD');
+        // rows of protocol parameters in an existing table are removed as well
+        const table = [{ enabled: true, source: PROT_WU, key: 'PASSWORD' }];
+        expect(mergeFieldTable(table, withProtocolKey, 'all').map(r => r.key)).to.not.include('PASSWORD');
     });
 
     it('starts from an empty table', () => {
@@ -346,10 +356,31 @@ describe('Field settings admin config', () => {
         }
     });
 
-    it('offers every data source in the table and sends table and mode with the load button', () => {
-        const sourceColumn = fieldItems.field_table.items.find(column => column.attr === 'source');
-        expect(sourceColumn?.options?.map(o => o.value)).to.have.members([PROT_WU, PROT_EW, 'scheduler', 'gateway']);
+    it('shows a fixed table with only the switch editable, one column per merged attribute', () => {
+        const table = fieldItems.field_table;
+        expect(table.noDelete).to.equal(true);
+        const merged = mergeFieldTable(
+            [],
+            [
+                {
+                    source: PROT_WU,
+                    key: 'tempf',
+                    datafield: 'outdoortemp',
+                    targets: [],
+                    sample: '1',
+                    firstSeen: 1,
+                    lastSeen: 1,
+                },
+            ],
+            'all',
+        );
+        expect(table.items.map(column => column.attr)).to.have.members(Object.keys(merged[0]));
+        for (const column of table.items) {
+            expect(column.attr === 'enabled' ? !column.readOnly : column.readOnly === true, column.attr).to.equal(true);
+        }
+    });
 
+    it('sends table and mode with the load button', () => {
         // admin evaluates jsonData as template; check the result is valid JSON for a table with quotes
         const data = { field_table: [{ key: 'a"b' }], field_mode: 'table' };
         const template = fieldItems.loadFields.jsonData;

@@ -380,48 +380,31 @@
                     "newLine": true,
                     "type": "table",
                     "label": "Field table",
+                    "noDelete": true,
                     "export": true,
-                    "import": true,
                     "items": [
                         {
                             "type": "checkbox",
                             "attr": "enabled",
                             "title": "Active",
-                            "width": "5%",
+                            "width": "8%",
                             "default": true
                         },
                         {
-                            "type": "select",
+                            "type": "text",
                             "attr": "source",
                             "title": "Source",
-                            "width": "12%",
+                            "width": "14%",
+                            "readOnly": true,
                             "filter": true,
-                            "sort": true,
-                            "options": [
-                                {
-                                    "label": "Wunderground",
-                                    "value": "wunderground"
-                                },
-                                {
-                                    "label": "Ecowitt",
-                                    "value": "ecowitt"
-                                },
-                                {
-                                    "label": "Scheduler",
-                                    "value": "scheduler"
-                                },
-                                {
-                                    "label": "Gateway",
-                                    "value": "gateway"
-                                }
-                            ],
-                            "default": "wunderground"
+                            "sort": true
                         },
                         {
                             "type": "text",
                             "attr": "key",
                             "title": "Station key",
-                            "width": "15%",
+                            "width": "20%",
+                            "readOnly": true,
                             "filter": true,
                             "sort": true
                         },
@@ -429,7 +412,7 @@
                             "type": "text",
                             "attr": "datafield",
                             "title": "Datapoint",
-                            "width": "13%",
+                            "width": "20%",
                             "readOnly": true,
                             "filter": true,
                             "sort": true
@@ -437,24 +420,9 @@
                         {
                             "type": "text",
                             "attr": "targets",
-                            "title": "States",
-                            "width": "30%",
+                            "title": "Target states",
+                            "width": "38%",
                             "readOnly": true
-                        },
-                        {
-                            "type": "text",
-                            "attr": "sample",
-                            "title": "Last value",
-                            "width": "10%",
-                            "readOnly": true
-                        },
-                        {
-                            "type": "text",
-                            "attr": "lastSeen",
-                            "title": "Last received",
-                            "width": "15%",
-                            "readOnly": true,
-                            "sort": true
                         }
                     ],
                     "xs": 12,
