@@ -187,7 +187,9 @@
     "fields_current": true,
     "fields_daily": true,
     "fields_sensorinfo": true,
-    "field_table": []
+    "field_table": [],
+    "cleanup_days": 30,
+    "cleanup_list": []
   },
   "objects": [],
   "instanceObjects": [

@@ -117,9 +117,19 @@ In the tab 'Fields' you choose which fields are written to states:
 
 - **Field mode**: 'Create all known fields' (default, as in earlier versions) or 'Only fields enabled in the table'.
 - **Channel groups**: switch off all current values (`weather.current`), daily values (`weather.daily`) or sensor battery and signal values (`weather.info`) at once. A switched off group wins over the table. Max and min values are selected in the 'Scheduler' tab.
-- **Field table**: one row per source and station key, e.g. `wunderground` / `tempf` or `scheduler` / `intemp`, with an 'Active' switch and the mapped datapoint and target states. Only the switch can be changed: rows are added by 'Load fields from station', which adds every field received so far (the instance must be running) and keeps the switches of existing rows. New fields are added switched on in mode 'Create all known fields' and switched off in mode 'Only fields enabled in the table'. Fields without a row follow the field mode. Last values and reception times of all fields are in the state `info.fields`.
+- **Field table**: one row per source and station key, e.g. `wunderground` / `tempf` or `scheduler` / `intemp`, with an 'Active' switch and the mapped datapoint and target states. Only the switch can be changed: rows are added by 'Load received fields', which adds every field the adapter has received so far (see `info.fields`, the station is not queried; the instance must be running) and keeps the switches of existing rows. New fields are added switched on in mode 'Create all known fields' and switched off in mode 'Only fields enabled in the table'. Fields without a row follow the field mode. Last values and reception times of all fields are in the state `info.fields`.
 
-Switching a field off only stops updates: existing states are kept and can be deleted manually.
+Switching a field off only stops updates: existing states are kept until they are deleted in the tab 'Cleanup'.
+
+### Cleanup
+
+The tab 'Cleanup' finds states the adapter no longer writes and deletes them after confirmation:
+
+- **Switched off**: the channel group or the field is switched off in the tab 'Fields', or the max/min values are not queried by the scheduler (scheduler or the matching 'Get … Values' option switched off).
+- **Not updated / never updated**: no new value for more than 'Days without update' (default 30).
+- **No field definition**: states of fields the adapter does not support any more.
+
+The search uses the saved settings of the running instance. The adapter's own states in `info` (e.g. `info.fields`) are never listed. States with settings of other adapters (e.g. history, shown in the column 'Used by') are not selected automatically. 'Delete selected states' searches again and only deletes selected states that are still obsolete. Deleting a state removes its value and its settings; recorded history data and scripts stay bound to the old ID.
 
 ## Station specific infos
 
@@ -147,6 +157,7 @@ Station does not answer to scheduler commands, so only listener mode is supporte
 - (@GermanBluefox) The used listener port is reported to js-controller 8, which warns when a port is used twice
 - New state `info.fields` lists every field received from the station, including fields the adapter does not support yet (first step towards a field editor in the admin UI)
 - Wunderground protocol: the station time (`dateutc`) is now written to `info.dateutc` like for Ecowitt
+- New tab 'Cleanup': find and delete states that are switched off, outdated or no longer defined
 - Admin settings are translated into all languages; unused translation keys of the old admin page removed
 - New tab 'Fields': choose which fields are written (all known fields or only fields enabled in a table), switch off whole channel groups and load the received fields into the table
 

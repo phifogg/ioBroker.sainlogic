@@ -302,9 +302,9 @@ describe('Sainlogic field settings', () => {
         return adapter;
     }
 
-    it('merges the table and mode sent by the admin in loadFields', () => {
+    it('merges the table and mode sent by the admin in loadFields', async () => {
         const adapter = createSainlogicInstance({ field_mode: 'all', field_table: [] });
-        adapter.onMessage({
+        await adapter.onMessage({
             command: 'loadFields',
             message: { table: [{ enabled: true, source: PROT_WU, key: 'tempf' }], mode: 'table' },
             from: 'system.adapter.admin.0',
@@ -318,12 +318,12 @@ describe('Sainlogic field settings', () => {
         ]);
     });
 
-    it('falls back to the saved config if the admin sends no data', () => {
+    it('falls back to the saved config if the admin sends no data', async () => {
         const adapter = createSainlogicInstance({
             field_mode: 'all',
             field_table: [{ enabled: false, source: PROT_WU, key: 'tempf' }],
         });
-        adapter.onMessage({
+        await adapter.onMessage({
             command: 'loadFields',
             message: null,
             from: 'system.adapter.admin.0',

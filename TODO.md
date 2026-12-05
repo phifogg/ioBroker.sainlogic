@@ -102,7 +102,7 @@ Background (live instance, 2026-11-28): 98 states, only 38 updated within 24 h. 
 
 Building blocks available in jsonConfig (admin >= 7.6.20): `table` (rows in `native`, filter/sort, CSV import/export), `sendTo` with `useNative: true` (adapter answers via `onMessage`, result is merged into the form), `selectSendTo` / `autocompleteSendTo`, `custom` (React component, needs own build pipeline).
 
-- [ ] **Phase 1: field registry, enable/disable, cleanup**
+- [x] **Phase 1: field registry, enable/disable, cleanup**
   - Record every received key (protocol, raw key e.g. `soilmoisture12` / `tempf`, sample value, last seen, mapped DATAFIELD or `unmapped`) and persist it in a state (e.g. `info.fields`).
   - Enable `messagebox` in `io-package.json` and implement `onMessage` (currently commented out in `main.js`).
   - Mapping table in `admin/jsonConfig.json`, one row per protocol + raw key (WU and Ecowitt use different keys); rows only store overrides, missing rows = current behaviour (backwards compatible).
@@ -112,13 +112,17 @@ Building blocks available in jsonConfig (admin >= 7.6.20): `table` (rows in `nat
   - Cleanup: list disabled states and states not updated for X days, delete after confirmation (`delObjectAsync`); warn that history data and scripts are bound to the old ID.
   - Split into 3 PRs: (a) registry + `onMessage`, (b) table + mode/group switches + "Load fields" button, (c) cleanup. Table rows keyed by source (`wunderground` | `ecowitt` | `scheduler` | `gateway`) + raw key; scheduler uses the binary field name.
   - [x] (a) `lib/fieldregistry.js`: every received key → `info.fields` (debounced, max. 1 write/min, flushed on unload); entry `{ source, key, datafield, targets, sample, firstSeen, lastSeen }`, `sample: null` for "no value" (`-9999` / `0xffff…`), credentials (`ID`, `PASSWORD`, `PASSKEY`) redacted; unmapped keys logged once; `messagebox` + `onMessage` command `getFields`.
-  - [x] (b) mapping table, mode switch, channel group switches, "Load fields from station" button.
+  - [x] (b) mapping table, mode switch, channel group switches, "Load fields from station" button (renamed to "Load received fields" in (c): the station is not queried).
     - `lib/fieldfilter.js`: precedence group switch → table row → mode; filter applied in listener / scheduler / gateway after the registry records the key (disabled fields stay visible in `info.fields`). `info.last_listener_update` is always written.
     - Group switches only for `weather.current`, `weather.daily`, `weather.info`: max/min channels are written only by the scheduler and already switched by `ws_getmax` / `ws_getmin` / `ws_getmaxdaily` / `ws_getmindaily`.
     - Upload protocol parameters (WU `ID` / `PASSWORD` / `action` / `realtime` / `rtfreq`, EW `PASSKEY`) are recorded with `protocolKey: true`, not logged as unmapped and left out of the table. WU `dateutc` now mapped to `info.dateutc` (found in the first live `info.fields`, 2026-12-05).
     - "Load fields" sends the unsaved table + mode via `jsonData`; new rows are enabled in mode `all`, disabled in mode `table`. Info columns (datapoint, target states) are read-only and stored in `native.field_table`.
     - After the first live test: table is fixed (`noDelete`, only "Active" editable; this also hides CSV import), "States" renamed to "Target states" (admin's own translation "Zustände" won), last value / last received removed from the table (stale snapshots in the config; still in `info.fields`).
-  - [ ] (c) cleanup of disabled / stale states.
+  - [x] (c) cleanup of disabled / stale states.
+    - `lib/cleanup.js`: reasons `switched_off` (group switch, field table / mode via registry targets, max/min channels whose scheduler command or the scheduler is off), `stale` / `never_updated` (`state.ts` older than `cleanup_days`, default 30), `unknown` (no DATAFIELD for the last ID segment). `io-package.json` instance states are never listed.
+    - Tab "Cleanup": search button → `native.cleanup_list` (useNative), delete button with warning `confirm`; states with `common.custom` (history, lovelace, …) not preselected. Delete re-runs the search and deletes only selected rows that are still obsolete (`delObjectAsync`), also clears `knownDatapoints`.
+    - Dry run against the live instance (2026-12-06): 74 of 100 states found (48 switched off max/min, 25 stale since 2024/2025, `info.battery_status` unknown), none with history.
+    - Column "State ID" instead of "State": admin translates "State" itself ("Zustand").
 - [ ] **Phase 2: map unknown keys**
   - Map unmapped WU/Ecowitt keys to own states with type (number/string), unit and a conversion chosen from the existing formulas (in→mm, °F→°C, mph→km/h, …) instead of free-text expressions.
 - [ ] **Phase 3 (optional): custom target IDs / React editor**
