@@ -113,11 +113,13 @@ Upload protocol parameters (Wunderground `ID`, `PASSWORD`, `action`, `realtime`,
 
 ### Field settings
 
+A step-by-step guide for the tabs 'Fields' and 'Cleanup' with common tasks is available in [English](docs/en/README.md) and [German](docs/de/README.md). The tabs link to it, too.
+
 In the tab 'Fields' you choose which fields are written to states:
 
 - **Field mode**: 'Create all known fields' (default, as in earlier versions) or 'Only fields enabled in the table'.
 - **Channel groups**: switch off all current values (`weather.current`), daily values (`weather.daily`) or sensor battery and signal values (`weather.info`) at once. A switched off group wins over the table. Max and min values are selected in the 'Scheduler' tab.
-- **Field table**: one row per source and station key, e.g. `wunderground` / `tempf` or `scheduler` / `intemp`, with an 'Active' switch and the mapped datapoint and target states. Only the switch can be changed: rows are added by 'Load received fields', which adds every field the adapter has received so far (see `info.fields`, the station is not queried; the instance must be running) and keeps the switches of existing rows. New fields are added switched on in mode 'Create all known fields' and switched off in mode 'Only fields enabled in the table'. Fields without a row follow the field mode. Last values and reception times of all fields are in the state `info.fields`.
+- **Field table**: one row per source and station key, e.g. `wunderground` / `tempf` or `scheduler` / `indoortemp`, with an 'Active' switch and the mapped datapoint and target states. Only the switch can be changed: rows are added by 'Load received fields', which adds every field the adapter has received so far (see `info.fields`, the station is not queried; the instance must be running) and keeps the switches of existing rows. New fields are added switched on in mode 'Create all known fields' and switched off in mode 'Only fields enabled in the table'. Fields without a row follow the field mode. Last values and reception times of all fields are in the state `info.fields`.
 
 Switching a field off only stops updates: existing states are kept until they are deleted in the tab 'Cleanup'.
 
@@ -158,6 +160,7 @@ Station does not answer to scheduler commands, so only listener mode is supporte
 - New state `info.fields` lists every field received from the station, including fields the adapter does not support yet (first step towards a field editor in the admin UI)
 - Wunderground protocol: the station time (`dateutc`) is now written to `info.dateutc` like for Ecowitt
 - New tab 'Cleanup': find and delete states that are switched off, outdated or no longer defined
+- Guide for the tabs 'Fields' and 'Cleanup' in English and German (`docs/`), linked from the admin
 - Admin settings are translated into all languages; unused translation keys of the old admin page removed
 - New tab 'Fields': choose which fields are written (all known fields or only fields enabled in a table), switch off whole channel groups and load the received fields into the table
 

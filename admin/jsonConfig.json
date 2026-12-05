@@ -286,6 +286,30 @@
             "type": "panel",
             "label": "Fields",
             "items": {
+                "guide_fields_de": {
+                    "type": "staticLink",
+                    "text": "Guide",
+                    "href": "https://github.com/phifogg/ioBroker.sainlogic/blob/master/docs/de/README.md#fields",
+                    "target": "_blank",
+                    "hidden": "_system.language !== 'de'",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "guide_fields_en": {
+                    "type": "staticLink",
+                    "text": "Guide",
+                    "href": "https://github.com/phifogg/ioBroker.sainlogic/blob/master/docs/en/README.md#fields",
+                    "target": "_blank",
+                    "hidden": "_system.language === 'de'",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
                 "field_mode": {
                     "type": "select",
                     "label": "Field mode",
@@ -437,6 +461,30 @@
             "type": "panel",
             "label": "Cleanup",
             "items": {
+                "guide_cleanup_de": {
+                    "type": "staticLink",
+                    "text": "Guide",
+                    "href": "https://github.com/phifogg/ioBroker.sainlogic/blob/master/docs/de/README.md#cleanup",
+                    "target": "_blank",
+                    "hidden": "_system.language !== 'de'",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "guide_cleanup_en": {
+                    "type": "staticLink",
+                    "text": "Guide",
+                    "href": "https://github.com/phifogg/ioBroker.sainlogic/blob/master/docs/en/README.md#cleanup",
+                    "target": "_blank",
+                    "hidden": "_system.language === 'de'",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
                 "cleanupIntro": {
                     "type": "staticText",
                     "text": "Shows the states that the adapter no longer writes: switched off in the field settings or by the scheduler commands, not updated for the given number of days, or without field definition. The search uses the saved settings of the running instance.",

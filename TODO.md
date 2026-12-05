@@ -123,6 +123,8 @@ Building blocks available in jsonConfig (admin >= 7.6.20): `table` (rows in `nat
     - Tab "Cleanup": search button → `native.cleanup_list` (useNative), delete button with warning `confirm`; states with `common.custom` (history, lovelace, …) not preselected. Delete re-runs the search and deletes only selected rows that are still obsolete (`delObjectAsync`), also clears `knownDatapoints`.
     - Dry run against the live instance (2026-12-06): 74 of 100 states found (48 switched off max/min, 25 stale since 2024/2025, `info.battery_status` unknown), none with history.
     - Column "State ID" instead of "State": admin translates "State" itself ("Zustand").
+- [x] **Guide for the tabs "Fields" and "Cleanup"** (`docs/de`, `docs/en`, linked from both tabs; German link only for system language de)
+
 - [ ] **Phase 2: map unknown keys**
   - Map unmapped WU/Ecowitt keys to own states with type (number/string), unit and a conversion chosen from the existing formulas (in→mm, °F→°C, mph→km/h, …) instead of free-text expressions.
 - [ ] **Phase 3 (optional): custom target IDs / React editor**
