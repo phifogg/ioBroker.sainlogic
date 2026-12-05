@@ -109,7 +109,17 @@ In the tab 'Unit Settings' you can choose the display unit for rain (mm, in), te
 
 The adapter records every field the station sends (listener, scheduler and gateway) in the state `info.fields` as JSON: source (`wunderground`, `ecowitt`, `scheduler`, `gateway`), raw key (e.g. `tempf`, `soilmoisture12`), mapped datapoint (`null` if the adapter does not know the field yet), target states, last value and when it was first/last received. Station credentials (`ID`, `PASSWORD`, `PASSKEY`) are stored without their value. The state is written at most once per minute.
 
-Unknown fields are logged once on info level. If your station sends a field the adapter does not support yet, please attach the matching entry of `info.fields` to an issue.
+Upload protocol parameters (Wunderground `ID`, `PASSWORD`, `action`, `realtime`, `rtfreq`, Ecowitt `PASSKEY`) are marked with `protocolKey: true` and are not shown in the field table. Other unknown fields are logged once on info level. If your station sends a field the adapter does not support yet, please attach the matching entry of `info.fields` to an issue.
+
+### Field settings
+
+In the tab 'Fields' you choose which fields are written to states:
+
+- **Field mode**: 'Create all known fields' (default, as in earlier versions) or 'Only fields enabled in the table'.
+- **Channel groups**: switch off all current values (`weather.current`), daily values (`weather.daily`) or sensor battery and signal values (`weather.info`) at once. A switched off group wins over the table. Max and min values are selected in the 'Scheduler' tab.
+- **Field table**: one row per source and station key, e.g. `wunderground` / `tempf` or `scheduler` / `intemp`, with an 'Active' switch. 'Load fields from station' adds every field received so far (the instance must be running) and keeps the switches of existing rows. New fields are added switched on in mode 'Create all known fields' and switched off in mode 'Only fields enabled in the table'. Fields without a row follow the field mode.
+
+Switching a field off only stops updates: existing states are kept and can be deleted manually.
 
 ## Station specific infos
 
@@ -136,6 +146,8 @@ Station does not answer to scheduler commands, so only listener mode is supporte
 - Display unit mph now uses the exact factor 1.60934 like the listener conversion
 - (@GermanBluefox) The used listener port is reported to js-controller 8, which warns when a port is used twice
 - New state `info.fields` lists every field received from the station, including fields the adapter does not support yet (first step towards a field editor in the admin UI)
+- Wunderground protocol: the station time (`dateutc`) is now written to `info.dateutc` like for Ecowitt
+- New tab 'Fields': choose which fields are written (all known fields or only fields enabled in a table), switch off whole channel groups and load the received fields into the table
 
 ### 1.6.1 (2026-12-04)
 - Removed empty min/max limits stored by 1.3.0 (e.g. `soilad`), which caused "greater than max null" warnings on every update (#395)

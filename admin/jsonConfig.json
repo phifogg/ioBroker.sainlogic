@@ -281,6 +281,189 @@
                     "xl": 4
                 }
             }
+        },
+        "fields": {
+            "type": "panel",
+            "label": "Fields",
+            "items": {
+                "field_mode": {
+                    "type": "select",
+                    "label": "Field mode",
+                    "options": [
+                        {
+                            "label": "Create all known fields",
+                            "value": "all"
+                        },
+                        {
+                            "label": "Only fields enabled in the table",
+                            "value": "table"
+                        }
+                    ],
+                    "default": "all",
+                    "help": "Fields without a table row are created with 'Create all known fields' and ignored with 'Only fields enabled in the table'",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 8,
+                    "lg": 6,
+                    "xl": 6
+                },
+                "groupsHeader": {
+                    "newLine": true,
+                    "type": "header",
+                    "text": "Channel groups",
+                    "size": 5
+                },
+                "fields_current": {
+                    "newLine": true,
+                    "type": "checkbox",
+                    "label": "Current values (weather.current)",
+                    "default": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 4,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "fields_daily": {
+                    "type": "checkbox",
+                    "label": "Daily values (weather.daily)",
+                    "default": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 4,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "fields_sensorinfo": {
+                    "type": "checkbox",
+                    "label": "Sensor battery and signal (weather.info)",
+                    "default": true,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 4,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "groupsHint": {
+                    "newLine": true,
+                    "type": "staticText",
+                    "text": "A switched off group is not written, regardless of the table. Max and min values are selected in the Scheduler tab.",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "tableHeader": {
+                    "newLine": true,
+                    "type": "header",
+                    "text": "Field table",
+                    "size": 5
+                },
+                "loadFields": {
+                    "newLine": true,
+                    "type": "sendTo",
+                    "label": "Load fields from station",
+                    "command": "loadFields",
+                    "jsonData": "{\"table\": ${JSON.stringify(data.field_table || [])}, \"mode\": \"${data.field_mode}\"}",
+                    "useNative": true,
+                    "showProcess": true,
+                    "variant": "outlined",
+                    "help": "Adds every field received since the start of the instance (the instance must be running); existing switches are kept",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "field_table": {
+                    "newLine": true,
+                    "type": "table",
+                    "label": "Field table",
+                    "export": true,
+                    "import": true,
+                    "items": [
+                        {
+                            "type": "checkbox",
+                            "attr": "enabled",
+                            "title": "Active",
+                            "width": "5%",
+                            "default": true
+                        },
+                        {
+                            "type": "select",
+                            "attr": "source",
+                            "title": "Source",
+                            "width": "12%",
+                            "filter": true,
+                            "sort": true,
+                            "options": [
+                                {
+                                    "label": "Wunderground",
+                                    "value": "wunderground"
+                                },
+                                {
+                                    "label": "Ecowitt",
+                                    "value": "ecowitt"
+                                },
+                                {
+                                    "label": "Scheduler",
+                                    "value": "scheduler"
+                                },
+                                {
+                                    "label": "Gateway",
+                                    "value": "gateway"
+                                }
+                            ],
+                            "default": "wunderground"
+                        },
+                        {
+                            "type": "text",
+                            "attr": "key",
+                            "title": "Station key",
+                            "width": "15%",
+                            "filter": true,
+                            "sort": true
+                        },
+                        {
+                            "type": "text",
+                            "attr": "datafield",
+                            "title": "Datapoint",
+                            "width": "13%",
+                            "readOnly": true,
+                            "filter": true,
+                            "sort": true
+                        },
+                        {
+                            "type": "text",
+                            "attr": "targets",
+                            "title": "States",
+                            "width": "30%",
+                            "readOnly": true
+                        },
+                        {
+                            "type": "text",
+                            "attr": "sample",
+                            "title": "Last value",
+                            "width": "10%",
+                            "readOnly": true
+                        },
+                        {
+                            "type": "text",
+                            "attr": "lastSeen",
+                            "title": "Last received",
+                            "width": "15%",
+                            "readOnly": true,
+                            "sort": true
+                        }
+                    ],
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                }
+            }
         }
     }
 }
