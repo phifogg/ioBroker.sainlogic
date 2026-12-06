@@ -86,7 +86,7 @@ Felder ohne zugeordneten Datenpunkt (Spalte „Datenpunkt“ leer) kennt der Ada
 
 Der Tab findet Datenpunkte, die der Adapter nicht mehr schreibt, und löscht sie nach Bestätigung.
 
-1. Gib unter **Tage ohne Aktualisierung** an, ab wann ein Datenpunkt als veraltet gilt (Standard 30). Der Wert wirkt nur auf den Grund „Nicht aktualisiert“; die anderen Gründe hängen nicht vom Alter ab.
+1. Gib unter **Tage ohne Aktualisierung** an, wie lange ein Datenpunkt keinen neuen Wert bekommen haben muss (Standard 30). Das gilt für alle Gründe: Kürzlich aktualisierte Datenpunkte erscheinen nie, auch nicht als „Ausgeschaltet“. Gerade erst ausgeschaltete Datenpunkte tauchen deshalb erst nach dieser Anzahl Tage auf; stelle z. B. 1 ein und suche am nächsten Tag.
 2. Klicke auf **Veraltete Datenpunkte suchen**. Die Instanz muss laufen. Die Tabelle zeigt alle Kandidaten mit Grund:
     - **Ausgeschaltet**: Die Kanalgruppe oder das Feld ist im Tab „Felder“ ausgeschaltet, oder es ist ein Max-/Min-Wert, dessen Scheduler-Abfrage (oder der ganze Scheduler) aus ist.
     - **Nicht aktualisiert**: Seit mehr als der angegebenen Anzahl Tage kein neuer Wert.
@@ -119,7 +119,7 @@ Die Suche verwendet die **gespeicherten** Einstellungen der laufenden Instanz. W
 1. Tab „Felder“: **Empfangene Felder übernehmen**.
 2. Feldmodus auf **Nur in der Tabelle aktivierte Felder** stellen.
 3. In der Tabelle nur die gewünschten Felder einschalten, speichern.
-4. Tab „Aufräumen“: **Veraltete Datenpunkte suchen**. Die nicht mehr gewünschten Datenpunkte erscheinen als „Ausgeschaltet“ und können gelöscht werden.
+4. Tab „Aufräumen“: **Veraltete Datenpunkte suchen**. Die nicht mehr gewünschten Datenpunkte erscheinen als „Ausgeschaltet“, sobald sie länger als die eingestellte Anzahl Tage keinen Wert mehr bekommen haben (z. B. 1 Tag), und können dann gelöscht werden.
 
 Achtung: Im Modus „Nur in der Tabelle aktivierte Felder“ brauchen auch Scheduler-Felder wie die Firmware-Version (`softwaretype`) eine eingeschaltete Zeile.
 

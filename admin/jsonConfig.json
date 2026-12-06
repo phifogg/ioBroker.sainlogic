@@ -487,7 +487,7 @@
                 },
                 "cleanupIntro": {
                     "type": "staticText",
-                    "text": "Shows the states that the adapter no longer writes: switched off in the field settings or by the scheduler commands, not updated for the given number of days, or without field definition. The search uses the saved settings of the running instance.",
+                    "text": "Shows the states that were not updated for more than the given number of days, with the reason: switched off in the field settings or by the scheduler commands, without field definition, or just outdated. The search uses the saved settings of the running instance.",
                     "xs": 12,
                     "sm": 12,
                     "md": 12,
@@ -500,7 +500,7 @@
                     "label": "Days without update",
                     "min": 1,
                     "default": 30,
-                    "help": "Only affects the reason 'Not updated'",
+                    "help": "Applies to every reason: recently updated states are not listed",
                     "xs": 12,
                     "sm": 6,
                     "md": 3,

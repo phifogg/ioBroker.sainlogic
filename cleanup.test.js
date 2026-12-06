@@ -63,12 +63,16 @@ function find(defs, config = {}, fields = [], days = 30) {
 }
 
 describe('findObsoleteStates', () => {
-    it('finds outdated, never updated and undefined states, but not current or protected ones', () => {
+    const OLD_TS = NOW - 40 * DAY;
+
+    it('finds outdated, never updated and undefined states, but not recently updated or protected ones', () => {
         const rows = find({
             'weather.current.outdoortemp': { ts: NOW - DAY },
             'weather.current.co2': { ts: NOW - 900 * DAY },
             'weather.info.wh80batt': { ts: null },
-            'info.battery_status': { ts: NOW - DAY },
+            'info.battery_status': { ts: NOW - 900 * DAY },
+            // no field definition, but updated recently
+            'weather.current.someday': { ts: NOW - DAY },
             'info.last_update': { ts: NOW - 900 * DAY },
             weather: { type: 'channel' },
         });
@@ -92,8 +96,8 @@ describe('findObsoleteStates', () => {
     it('reports states of switched off channel groups', () => {
         const rows = find(
             {
-                'weather.info.wh65batt': { ts: NOW },
-                'weather.current.3.soilmoisture': { ts: NOW },
+                'weather.info.wh65batt': { ts: OLD_TS },
+                'weather.current.3.soilmoisture': { ts: OLD_TS },
                 'weather.daily.co2_24h': { ts: NOW },
             },
             { fields_sensorinfo: false, fields_current: false },
@@ -106,8 +110,8 @@ describe('findObsoleteStates', () => {
 
     it('reports max/min states whose scheduler command is switched off', () => {
         const defs = {
-            'weather.maxvalues.absolut.outdoortemp': { ts: NOW },
-            'weather.minvalues.daily.outdoortemp': { ts: NOW },
+            'weather.maxvalues.absolut.outdoortemp': { ts: OLD_TS },
+            'weather.minvalues.daily.outdoortemp': { ts: OLD_TS },
             'weather.current.outdoortemp': { ts: NOW },
         };
         // scheduler off: all max/min channels, but not weather.current (also written by the listener)
@@ -115,10 +119,13 @@ describe('findObsoleteStates', () => {
             'weather.maxvalues.absolut.outdoortemp',
             'weather.minvalues.daily.outdoortemp',
         ]);
-        // scheduler on: only the switched off command
+        // scheduler on: only the switched off command, the old max value is just outdated
         expect(
-            find(defs, { scheduler_active: true, ws_getmax: true, ws_getmindaily: false }).map(r => r.id),
-        ).to.deep.equal(['weather.minvalues.daily.outdoortemp']);
+            find(defs, { scheduler_active: true, ws_getmax: true, ws_getmindaily: false }).map(r => [r.id, r.reason]),
+        ).to.deep.equal([
+            ['weather.maxvalues.absolut.outdoortemp', REASON_STALE],
+            ['weather.minvalues.daily.outdoortemp', REASON_SWITCHED_OFF],
+        ]);
     });
 
     it('reports states of fields switched off in the field table or by the table mode', () => {
@@ -144,19 +151,47 @@ describe('findObsoleteStates', () => {
             },
         ];
         const defs = {
-            'weather.current.outdoortemp': { ts: NOW },
-            'weather.current.outdoorhumidity': { ts: NOW },
-            // no registry entry: only the age decides
-            'weather.current.windheading': { ts: NOW },
+            'weather.current.outdoortemp': { ts: OLD_TS },
+            'weather.current.outdoorhumidity': { ts: OLD_TS },
+            'weather.current.windheading': { ts: OLD_TS },
         };
-        const table = [{ enabled: false, source: PROT_WU, key: 'tempf' }];
-        expect(find(defs, { field_table: table }, fields).map(r => r.id)).to.deep.equal([
+        const switchedOff = (/** @type {Record<string, unknown>} */ config) =>
+            find(defs, config, fields)
+                .filter(r => r.reason === REASON_SWITCHED_OFF)
+                .map(r => r.id);
+        expect(switchedOff({ field_table: [{ enabled: false, source: PROT_WU, key: 'tempf' }] })).to.deep.equal([
             'weather.current.outdoortemp',
         ]);
+        expect(
+            switchedOff({ field_mode: 'table', field_table: [{ enabled: true, source: PROT_WU, key: 'tempf' }] }),
+        ).to.deep.equal(['weather.current.outdoorhumidity']);
+        // no registry entry: only the age decides
+        expect(find(defs, {}, fields).map(r => [r.id, r.reason])).to.deep.include([
+            'weather.current.windheading',
+            REASON_STALE,
+        ]);
+    });
 
-        const tableMode = [{ enabled: true, source: PROT_WU, key: 'tempf' }];
-        expect(find(defs, { field_mode: 'table', field_table: tableMode }, fields).map(r => r.id)).to.deep.equal([
-            'weather.current.outdoorhumidity',
+    it('applies the number of days to every reason', () => {
+        const defs = {
+            'weather.info.wh65batt': { ts: NOW - 10 * DAY },
+            'weather.maxvalues.absolut.outdoortemp': { ts: NOW - 40 * DAY },
+            'info.battery_status': { ts: NOW - 10 * DAY },
+            'weather.current.co2': { ts: NOW - 40 * DAY },
+            'weather.info.wh80batt': { ts: null },
+        };
+        const config = { fields_sensorinfo: false, scheduler_active: false };
+        expect(find(defs, config, [], 30).map(r => [r.id, r.reason])).to.deep.equal([
+            ['weather.current.co2', REASON_STALE],
+            ['weather.info.wh80batt', REASON_SWITCHED_OFF],
+            ['weather.maxvalues.absolut.outdoortemp', REASON_SWITCHED_OFF],
+        ]);
+        expect(find(defs, config, [], 5).map(r => [r.id, r.reason])).to.deep.equal([
+            ['info.battery_status', REASON_UNKNOWN],
+            ['weather.current.co2', REASON_STALE],
+            ['weather.info.wh65batt', REASON_SWITCHED_OFF],
+            ['weather.info.wh80batt', REASON_SWITCHED_OFF],
+            ['weather.maxvalues.absolut.outdoortemp', REASON_SWITCHED_OFF],
         ]);
     });
 

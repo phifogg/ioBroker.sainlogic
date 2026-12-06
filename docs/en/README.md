@@ -88,7 +88,7 @@ Fields without a mapped datapoint (column "Datapoint" empty) are not known to th
 
 The tab finds states the adapter no longer writes and deletes them after confirmation.
 
-1. Enter in **Days without update** after how many days a state counts as outdated (default 30). The value only affects the reason "Not updated"; the other reasons do not depend on the age.
+1. Enter in **Days without update** for how long a state must not have received a new value (default 30). This applies to every reason: recently updated states are never listed, not even as "Switched off". States you have just switched off therefore only show up after this number of days; enter e.g. 1 and search on the next day.
 2. Click **Find obsolete states**. The instance must be running. The table lists all candidates with a reason:
     - **Switched off**: the channel group or the field is switched off in the tab "Fields", or it is a max/min value whose scheduler query (or the whole scheduler) is off.
     - **Not updated**: no new value for more than the given number of days.
@@ -121,7 +121,7 @@ The search uses the **saved** settings of the running instance. If you change so
 1. Tab "Fields": **Load received fields**.
 2. Set the field mode to **Only fields enabled in the table**.
 3. Switch on only the wanted fields in the table, save.
-4. Tab "Cleanup": **Find obsolete states**. The states you no longer want are listed as "Switched off" and can be deleted.
+4. Tab "Cleanup": **Find obsolete states**. The states you no longer want are listed as "Switched off" once they have not received a value for more than the given number of days (e.g. 1 day), and can be deleted then.
 
 Note: in the mode "Only fields enabled in the table", scheduler fields like the firmware version (`softwaretype`) need a switched on row, too.
 
