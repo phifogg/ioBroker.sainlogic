@@ -152,20 +152,17 @@ Station does not answer to scheduler commands, so only listener mode is supporte
 <!--
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
--->
-### **WORK IN PROGRESS**
-- Removed the unmaintained `expr-eval` dependency (security alerts without a fix); unit conversions are plain functions now
-- Display unit mph now uses the exact factor 1.60934 like the listener conversion
-- (@GermanBluefox) The used listener port is reported to js-controller 8, which warns when a port is used twice
-- New state `info.fields` lists every field received from the station, including fields the adapter does not support yet (first step towards a field editor in the admin UI)
-- Wunderground protocol: the station time (`dateutc`) is now written to `info.dateutc` like for Ecowitt
+- New tab 'Fields': choose which fields are written (all known fields or only fields enabled in a table), switch off whole channel groups and load the received fields into the table
+- New tab 'Custom fields': fields the adapter does not know yet can be written to own states in `weather.custom`, with a kind (temperature °F, rain in, pressure inHg, wind mph, solar W/m², humidity, number with unit, text) that follows the display units like the built-in fields; units for numbers can be picked from the units of the built-in fields or entered freely
 - New tab 'Cleanup': find and delete states that are switched off, outdated or no longer defined and were not updated for a given number of days; buttons to select or deselect all states of the list
+- New state `info.fields` lists every field received from the station, including fields the adapter does not support yet, with a suggestion how to store them
 - Guide for the tabs 'Fields', 'Custom fields' and 'Cleanup' in English and German (`docs/`), linked from the admin; issue form for reporting new fields, linked from the tab 'Custom fields'
 - Admin settings are translated into all languages; unused translation keys of the old admin page removed
-- New tab 'Fields': choose which fields are written (all known fields or only fields enabled in a table), switch off whole channel groups and load the received fields into the table
-- `info.fields` suggests for every unknown field how it could be stored (state in `weather.custom`, kind like temperature °F or rain in, unit); preparation for mapping unknown fields in the admin
-- New tab 'Custom fields': fields the adapter does not know yet can be written to own states in `weather.custom`, with a kind (temperature °F, rain in, pressure inHg, wind mph, solar W/m², humidity, number with unit, text) that follows the display units like the built-in fields; units for numbers can be picked from the units of the built-in fields or entered freely
 - Particulate matter states (`pm25_co2`, `pm10_co2`, `pm25_24h_co2`, `pm10_24h_co2`) use the unit `µg/m³` instead of `ug/m3`; existing states are updated with their next value
+- Wunderground protocol: the station time (`dateutc`) is now written to `info.dateutc` like for Ecowitt
+- Display unit mph now uses the exact factor 1.60934 like the listener conversion
+- (@GermanBluefox) The used listener port is reported to js-controller 8, which warns when a port is used twice
+- Removed the unmaintained `expr-eval` dependency (security alerts without a fix); unit conversions are plain functions now
 
 ### 1.6.1 (2026-12-04)
 - Removed empty min/max limits stored by 1.3.0 (e.g. `soilad`), which caused "greater than max null" warnings on every update (#395)
