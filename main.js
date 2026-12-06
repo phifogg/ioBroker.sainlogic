@@ -14,6 +14,7 @@ const Listener = require('./lib/listener');
 const Scheduler = require('./lib/scheduler');
 const FieldRegistry = require('./lib/fieldregistry');
 const { FieldFilter, mergeFieldTable, FIELD_MODE_TABLE } = require('./lib/fieldfilter');
+const { CustomFields, mergeCustomFields } = require('./lib/customfields');
 const { findObsoleteStates, normalizeCleanupDays, setSelection } = require('./lib/cleanup');
 const { instanceObjects } = require('./io-package.json');
 
@@ -219,6 +220,10 @@ class Sainlogic extends utils.Adapter {
         await this.migrateTemperatureDatapoints();
         await this.fieldRegistry.load();
         this.fieldFilter = new FieldFilter(this.config);
+        this.customFields = new CustomFields(this.config.custom_fields);
+        if (this.customFields.size) {
+            this.log.info(`${this.customFields.size} custom fields active`);
+        }
         if (this.fieldFilter.mode === FIELD_MODE_TABLE) {
             this.log.info(`Field mode "table": writing ${this.fieldFilter.enabledRows} enabled fields only`);
             if (!this.fieldFilter.enabledRows) {
@@ -316,6 +321,10 @@ class Sainlogic extends utils.Adapter {
                 // align metadata of objects created by earlier versions
                 const commonUpdate = {};
                 const writeable = !!attrdef.writeable;
+                if (obj.common?.type && obj.common.type !== attrdef.type) {
+                    // e.g. the kind of a custom field was changed from number to text
+                    commonUpdate.type = attrdef.type;
+                }
                 if (!!obj.common?.write !== writeable) {
                     // e.g. water_action was writable in earlier versions
                     commonUpdate.write = writeable;
@@ -371,7 +380,9 @@ class Sainlogic extends utils.Adapter {
 
             // check if this has a mapping to the current protocol
             this.log.debug(`Setting value from data for ${attr} to ${obj_values[attr]}`);
-            const my_attr_def = DATAFIELDS.find(def => def.id == c_id);
+            // custom fields first: their last ID segment may equal a built-in field (weather.custom.co2)
+            const customDef = this.customFields?.byTarget.get(attr);
+            const my_attr_def = customDef ?? DATAFIELDS.find(def => def.id == c_id);
             if (!my_attr_def) {
                 this.log.warn(`No datafield definition found for "${attr}" (${c_id}), skipping`);
                 continue;
@@ -387,7 +398,7 @@ class Sainlogic extends utils.Adapter {
                 this.log.error(`Error updating datapoint ${attr}: ${err}`);
             });
 
-            if (c_id == 'winddir') {
+            if (c_id == 'winddir' && !customDef) {
                 const winddir_attrdef = DATAFIELDS.find(def => def.id == 'windheading');
                 if (winddir_attrdef) {
                     const winddirName = winddir_attrdef.channels?.[0]?.name || winddir_attrdef.id;
@@ -449,6 +460,17 @@ class Sainlogic extends utils.Adapter {
                 response = { native: { field_table: mergeFieldTable(table, this.fieldRegistry.list(), mode) } };
                 break;
             }
+            case 'loadCustomFields':
+                // "Load unknown fields" button: the admin sends the current (maybe unsaved) table
+                response = {
+                    native: {
+                        custom_fields: mergeCustomFields(
+                            data.table ?? this.config.custom_fields,
+                            this.fieldRegistry.list(),
+                        ),
+                    },
+                };
+                break;
             case 'findObsoleteStates':
                 // "Find obsolete states" button
                 response = { native: { cleanup_list: await this.findObsoleteStates(data.days) } };
