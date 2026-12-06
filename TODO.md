@@ -125,8 +125,14 @@ Building blocks available in jsonConfig (admin >= 7.6.20): `table` (rows in `nat
     - Column "State ID" instead of "State": admin translates "State" itself ("Zustand").
 - [x] **Guide for the tabs "Fields" and "Cleanup"** (`docs/de`, `docs/en`, linked from both tabs; German link only for system language de)
 
-- [ ] **Phase 2: map unknown keys**
+- [x] **Phase 2: map unknown keys**
   - Map unmapped WU/Ecowitt keys to own states with type (number/string), unit and a conversion chosen from the existing formulas (in→mm, °F→°C, mph→km/h, …) instead of free-text expressions.
+  - Decisions: own channel `weather.custom.<key>` (no collision with fields built in later; a built-in field always wins); conversion by a "kind" that uses the unit presets and display units of the built-in fields.
+  - [x] (a) #408 `lib/customfields.js`: kinds + `suggestCustomField` (key suffix, sample), suggestion stored in `info.fields` and recomputed on load.
+  - [x] (b) #409 tab "Custom fields" (`native.custom_fields`, "Load unknown fields"), listener writes active rows, `setStates` checks custom definitions first, cleanup knows `weather.custom`; #410 unit autocomplete (fixed units of the built-in fields, free text, only for "Number"), built-in PM units `ug/m3` → `µg/m³`.
+  - [x] (c) #411 guide section, issue form `new_field.yml`, report link in the tab.
+  - Live test (2026-12-06): station sends no unknown key; one WU test request with `soiltempf` / `AqPM2.5` created `weather.custom.soiltempf` = 10 °C and `weather.custom.AqPM2_5` = 8 µg/m³.
+  - Follow-ups of the cleanup tab: #406 select / deselect all, #407 the days threshold applies to every reason.
 - [ ] **Phase 3 (optional): custom target IDs / React editor**
   - Allow custom target state IDs; ioBroker has no rename, so a changed ID creates a new state — migration hint in the UI, validate against `FORBIDDEN_CHARS` and keep inside the adapter namespace.
   - Custom React component (`custom` jsonConfig type) only if the table turns out to be too limited.
