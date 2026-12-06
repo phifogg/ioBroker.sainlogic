@@ -59,6 +59,11 @@
     "LICENSE",
     "main.js"
   ],
+  "overrides": {
+    "glob": "^14.0.7",
+    "minimatch@^9.0.0": "^11.0.10",
+    "minimatch@^10.0.0": "^11.0.10"
+  },
   "scripts": {
     "test:js": "mocha --config .mocharc.json",
     "test:package": "mocha test/package --exit",
