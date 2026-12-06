@@ -8,6 +8,8 @@ const { PROT_WU } = require('./lib/constants');
 const { FieldFilter } = require('./lib/fieldfilter');
 const {
     findObsoleteStates,
+    normalizeCleanupDays,
+    setSelection,
     REASON_SWITCHED_OFF,
     REASON_STALE,
     REASON_NEVER_UPDATED,
@@ -175,6 +177,36 @@ describe('findObsoleteStates', () => {
     });
 });
 
+describe('setSelection', () => {
+    it('sets delete on every row and keeps the other columns', () => {
+        const list = [
+            { delete: false, id: 'weather.current.co2', reason: REASON_STALE, usedBy: 'history.0' },
+            { delete: true, id: 'weather.info.co2_batt', reason: REASON_UNKNOWN, usedBy: '' },
+        ];
+        expect(setSelection(list, true).map(r => r.delete)).to.deep.equal([true, true]);
+        expect(setSelection(list, false)).to.deep.equal([
+            { delete: false, id: 'weather.current.co2', reason: REASON_STALE, usedBy: 'history.0' },
+            { delete: false, id: 'weather.info.co2_batt', reason: REASON_UNKNOWN, usedBy: '' },
+        ]);
+        expect(list[0].delete).to.equal(false);
+    });
+
+    it('ignores invalid input', () => {
+        expect(setSelection(undefined, true)).to.deep.equal([]);
+        expect(setSelection([null, 'x', { id: 'a' }], true)).to.deep.equal([{ id: 'a', delete: true }]);
+    });
+});
+
+describe('normalizeCleanupDays', () => {
+    it('keeps positive numbers and falls back to 30', () => {
+        expect(normalizeCleanupDays(7)).to.equal(7);
+        expect(normalizeCleanupDays('3')).to.equal(3);
+        expect(normalizeCleanupDays(0)).to.equal(30);
+        expect(normalizeCleanupDays('')).to.equal(30);
+        expect(normalizeCleanupDays(undefined)).to.equal(30);
+    });
+});
+
 describe('Sainlogic cleanup messages', () => {
     afterEach(() => sinon.restore());
 
@@ -224,6 +256,44 @@ describe('Sainlogic cleanup messages', () => {
 
         const response = adapter.sendTo.firstCall.args[2];
         expect(response.native.cleanup_list.map(r => r.id)).to.deep.equal(['weather.current.co2']);
+        expect(adapter.log.info).to.have.been.calledWithMatch(/more than 30 days\): 1 \{"stale":1\}/);
+    });
+
+    it('uses the days sent by the admin', async () => {
+        const adapter = createSainlogicInstance({
+            'weather.current.co2': { ts: Date.now() - 10 * DAY },
+        });
+        for (const days of [30, 7]) {
+            await adapter.onMessage({
+                command: 'findObsoleteStates',
+                message: { days },
+                from: 'system.adapter.admin.0',
+                callback: { id: days },
+            });
+        }
+        expect(adapter.sendTo.firstCall.args[2].native.cleanup_list).to.deep.equal([]);
+        expect(adapter.sendTo.secondCall.args[2].native.cleanup_list.map(r => r.id)).to.deep.equal([
+            'weather.current.co2',
+        ]);
+    });
+
+    it('answers selectObsoleteStates with the list, all rows selected or deselected', async () => {
+        const adapter = createSainlogicInstance({});
+        const list = [
+            { delete: false, id: 'weather.current.co2' },
+            { delete: true, id: 'weather.current.pm25_co2' },
+        ];
+        for (const select of [true, false]) {
+            await adapter.onMessage({
+                command: 'selectObsoleteStates',
+                message: { list, select },
+                from: 'system.adapter.admin.0',
+                callback: { id: 1 },
+            });
+        }
+        expect(adapter.sendTo.firstCall.args[2].native.cleanup_list.map(r => r.delete)).to.deep.equal([true, true]);
+        expect(adapter.sendTo.secondCall.args[2].native.cleanup_list.map(r => r.delete)).to.deep.equal([false, false]);
+        expect(adapter.getAdapterObjectsAsync).to.not.have.been.called;
     });
 
     it('deletes only selected states that are still obsolete and keeps the rest of the list', async () => {
@@ -337,6 +407,24 @@ describe('Cleanup admin config', () => {
         expect(disabled({ cleanup_list: [{ delete: false }] })).to.equal(true);
         expect(disabled({ cleanup_list: list })).to.equal(false);
         expect(items.deleteObsoleteStates.confirm.type).to.equal('warning');
+    });
+
+    it('selects and deselects all rows with the list from the form, only with a list', () => {
+        const list = [{ delete: false, id: 'weather.current.co2', usedBy: 'a"b' }];
+        for (const [key, select] of /** @type {[string, boolean][]} */ ([
+            ['selectAllObsoleteStates', true],
+            ['deselectAllObsoleteStates', false],
+        ])) {
+            const button = items[key];
+            expect(button.command).to.equal('selectObsoleteStates');
+            expect(button.useNative).to.equal(true);
+            expect(JSON.parse(evaluate(button.jsonData, { cleanup_list: list }))).to.deep.equal({ list, select });
+            expect(JSON.parse(evaluate(button.jsonData, {}))).to.deep.equal({ list: [], select });
+            const disabled = data => new Function('data', `return ${button.disabled}`)(data);
+            expect(disabled({})).to.equal(true);
+            expect(disabled({ cleanup_list: [] })).to.equal(true);
+            expect(disabled({ cleanup_list: list })).to.equal(false);
+        }
     });
 });
 

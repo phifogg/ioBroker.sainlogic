@@ -88,7 +88,7 @@ Fields without a mapped datapoint (column "Datapoint" empty) are not known to th
 
 The tab finds states the adapter no longer writes and deletes them after confirmation.
 
-1. Enter in **Days without update** after how many days a state counts as outdated (default 30).
+1. Enter in **Days without update** after how many days a state counts as outdated (default 30). The value only affects the reason "Not updated"; the other reasons do not depend on the age.
 2. Click **Find obsolete states**. The instance must be running. The table lists all candidates with a reason:
     - **Switched off**: the channel group or the field is switched off in the tab "Fields", or it is a max/min value whose scheduler query (or the whole scheduler) is off.
     - **Not updated**: no new value for more than the given number of days.
@@ -98,7 +98,7 @@ The tab finds states the adapter no longer writes and deletes them after confirm
     ![Tab "Cleanup" with search result](../img/cleanup-tab.png)
 
 3. Check the list. The column **Used by** shows other adapters with settings for the state, e.g. `sql.0` or `history.0` for history. Such states are **not** preselected.
-4. Set or clear the checkboxes in the column **Delete**. Tip: save the list as CSV first with the export button of the table.
+4. Set or clear the checkboxes in the column **Delete**, or all at once with **Select all** / **Deselect all** (this applies to the whole list, including rows hidden by a table filter). Tip: save the list as CSV first with the export button of the table.
 5. Click **Delete selected states** and confirm the warning.
 
     ![Confirmation before deleting](../img/cleanup-confirm.png)
