@@ -14,7 +14,7 @@ const Listener = require('./lib/listener');
 const Scheduler = require('./lib/scheduler');
 const FieldRegistry = require('./lib/fieldregistry');
 const { FieldFilter, mergeFieldTable, FIELD_MODE_TABLE } = require('./lib/fieldfilter');
-const { findObsoleteStates } = require('./lib/cleanup');
+const { findObsoleteStates, normalizeCleanupDays, setSelection } = require('./lib/cleanup');
 const { instanceObjects } = require('./io-package.json');
 
 // states created from io-package.json belong to the adapter itself and are never offered for deletion
@@ -453,6 +453,10 @@ class Sainlogic extends utils.Adapter {
                 // "Find obsolete states" button
                 response = { native: { cleanup_list: await this.findObsoleteStates(data.days) } };
                 break;
+            case 'selectObsoleteStates':
+                // "Select all" / "Deselect all" buttons: the admin sends the current list
+                response = { native: { cleanup_list: setSelection(data.list, data.select === true) } };
+                break;
             case 'deleteObsoleteStates': {
                 // "Delete selected states" button: the admin sends the current list with the selection
                 const list = Array.isArray(data.list) ? data.list : [];
@@ -475,7 +479,7 @@ class Sainlogic extends utils.Adapter {
     async findObsoleteStates(days) {
         const objects = await this.getAdapterObjectsAsync();
         const states = await this.getStatesAsync('*');
-        return findObsoleteStates({
+        const rows = findObsoleteStates({
             namespace: this.namespace,
             objects,
             states,
@@ -485,6 +489,11 @@ class Sainlogic extends utils.Adapter {
             fields: this.fieldRegistry.list(),
             days: Number(days),
         });
+        const counts = rows.reduce((acc, row) => ({ ...acc, [row.reason]: (acc[row.reason] ?? 0) + 1 }), {});
+        this.log.info(
+            `Obsolete states (not updated for more than ${normalizeCleanupDays(days)} days): ${rows.length} ${JSON.stringify(counts)}`,
+        );
+        return rows;
     }
 
     /**

@@ -86,7 +86,7 @@ Felder ohne zugeordneten Datenpunkt (Spalte „Datenpunkt“ leer) kennt der Ada
 
 Der Tab findet Datenpunkte, die der Adapter nicht mehr schreibt, und löscht sie nach Bestätigung.
 
-1. Gib unter **Tage ohne Aktualisierung** an, ab wann ein Datenpunkt als veraltet gilt (Standard 30).
+1. Gib unter **Tage ohne Aktualisierung** an, ab wann ein Datenpunkt als veraltet gilt (Standard 30). Der Wert wirkt nur auf den Grund „Nicht aktualisiert“; die anderen Gründe hängen nicht vom Alter ab.
 2. Klicke auf **Veraltete Datenpunkte suchen**. Die Instanz muss laufen. Die Tabelle zeigt alle Kandidaten mit Grund:
     - **Ausgeschaltet**: Die Kanalgruppe oder das Feld ist im Tab „Felder“ ausgeschaltet, oder es ist ein Max-/Min-Wert, dessen Scheduler-Abfrage (oder der ganze Scheduler) aus ist.
     - **Nicht aktualisiert**: Seit mehr als der angegebenen Anzahl Tage kein neuer Wert.
@@ -96,7 +96,7 @@ Der Tab findet Datenpunkte, die der Adapter nicht mehr schreibt, und löscht sie
     ![Tab „Aufräumen“ mit Suchergebnis](../img/cleanup-tab.png)
 
 3. Prüfe die Liste. Die Spalte **Benutzt von** zeigt andere Adapter mit Einstellungen für diesen Datenpunkt, z. B. `sql.0` oder `history.0` für eine Historie. Solche Datenpunkte sind **nicht** vorausgewählt.
-4. Setze oder entferne die Haken in der Spalte **Löschen**. Tipp: Mit dem Export-Button der Tabelle sicherst du die Liste vorher als CSV.
+4. Setze oder entferne die Haken in der Spalte **Löschen**, oder alle auf einmal mit **Alle auswählen** / **Alle abwählen** (das gilt für die ganze Liste, auch für Zeilen, die ein Tabellenfilter gerade ausblendet). Tipp: Mit dem Export-Button der Tabelle sicherst du die Liste vorher als CSV.
 5. Klicke auf **Ausgewählte Datenpunkte löschen** und bestätige die Warnung.
 
     ![Bestätigung vor dem Löschen](../img/cleanup-confirm.png)

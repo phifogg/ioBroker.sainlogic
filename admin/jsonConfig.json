@@ -500,6 +500,7 @@
                     "label": "Days without update",
                     "min": 1,
                     "default": 30,
+                    "help": "Only affects the reason 'Not updated'",
                     "xs": 12,
                     "sm": 6,
                     "md": 3,
@@ -520,6 +521,35 @@
                     "md": 4,
                     "lg": 3,
                     "xl": 3
+                },
+                "selectAllObsoleteStates": {
+                    "newLine": true,
+                    "type": "sendTo",
+                    "label": "Select all",
+                    "command": "selectObsoleteStates",
+                    "jsonData": "{\"list\": ${JSON.stringify(data.cleanup_list || [])}, \"select\": true}",
+                    "useNative": true,
+                    "variant": "outlined",
+                    "disabled": "!(data.cleanup_list || []).length",
+                    "xs": 6,
+                    "sm": 3,
+                    "md": 2,
+                    "lg": 2,
+                    "xl": 2
+                },
+                "deselectAllObsoleteStates": {
+                    "type": "sendTo",
+                    "label": "Deselect all",
+                    "command": "selectObsoleteStates",
+                    "jsonData": "{\"list\": ${JSON.stringify(data.cleanup_list || [])}, \"select\": false}",
+                    "useNative": true,
+                    "variant": "outlined",
+                    "disabled": "!(data.cleanup_list || []).length",
+                    "xs": 6,
+                    "sm": 3,
+                    "md": 2,
+                    "lg": 2,
+                    "xl": 2
                 },
                 "cleanup_list": {
                     "newLine": true,
