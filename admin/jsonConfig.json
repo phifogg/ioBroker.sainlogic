@@ -497,14 +497,14 @@
                             "type": "checkbox",
                             "attr": "enabled",
                             "title": "Active",
-                            "width": "8%",
+                            "width": "7%",
                             "default": false
                         },
                         {
                             "type": "text",
                             "attr": "source",
                             "title": "Source",
-                            "width": "12%",
+                            "width": "11%",
                             "readOnly": true,
                             "filter": true,
                             "sort": true
@@ -513,7 +513,7 @@
                             "type": "text",
                             "attr": "key",
                             "title": "Station key",
-                            "width": "16%",
+                            "width": "15%",
                             "readOnly": true,
                             "filter": true,
                             "sort": true
@@ -522,7 +522,7 @@
                             "type": "text",
                             "attr": "sample",
                             "title": "Example value",
-                            "width": "14%",
+                            "width": "10%",
                             "readOnly": true
                         },
                         {
@@ -567,11 +567,28 @@
                             ]
                         },
                         {
-                            "type": "text",
+                            "type": "autocomplete",
                             "attr": "unit",
                             "title": "Unit",
-                            "width": "8%",
-                            "default": ""
+                            "width": "15%",
+                            "freeSolo": true,
+                            "disabled": "data.kind !== 'number'",
+                            "default": "",
+                            "options": [
+                                "%",
+                                "°",
+                                "°C",
+                                "dbm",
+                                "km",
+                                "L",
+                                "L/min",
+                                "mm",
+                                "ppm",
+                                "s",
+                                "V",
+                                "µg/m³",
+                                "µS/cm"
+                            ]
                         },
                         {
                             "type": "text",
