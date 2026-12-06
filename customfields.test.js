@@ -457,6 +457,13 @@ describe('Custom fields admin config', () => {
         expect(suggestCustomField('pm25_ch1', '1').unit).to.equal('µg/m³');
     });
 
+    it('links to the issue form for new fields', () => {
+        const fs = require('node:fs');
+        const match = /\/issues\/new\?template=([\w.-]+)$/.exec(items.reportField.href);
+        expect(match, items.reportField.href).to.not.equal(null);
+        expect(fs.existsSync(`./.github/ISSUE_TEMPLATE/${match?.[1]}`)).to.equal(true);
+    });
+
     it('sends the current table with the load button', () => {
         const table = [{ enabled: true, source: PROT_EW, key: 'a"b' }];
         const evaluate = (/** @type {object} */ data) =>

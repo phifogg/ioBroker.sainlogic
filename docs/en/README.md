@@ -1,6 +1,6 @@
-# Guide: Fields and Cleanup
+# Guide: Fields, Custom fields and Cleanup
 
-This guide explains the tabs **Fields** and **Cleanup** in the instance settings of the adapter. Use them to choose which values of the weather station are created as states, and to remove states that are no longer needed.
+This guide explains the tabs **Fields**, **Custom fields** and **Cleanup** in the instance settings of the adapter. Use them to choose which values of the weather station are created as states, to store values the adapter does not know yet, and to remove states that are no longer needed.
 
 [Deutsche Version](../de/README.md)
 
@@ -8,6 +8,7 @@ The screenshots show the admin in German; the English labels are quoted in the t
 
 - [Basics: where do the fields come from?](#basics)
 - [Tab "Fields"](#fields)
+- [Tab "Custom fields"](#custom-fields)
 - [Tab "Cleanup"](#cleanup)
 - [Common tasks](#tasks)
 - [Questions and problems](#faq)
@@ -82,6 +83,31 @@ Switching a field off only stops its updates. The existing state keeps its last 
 
 Fields without a mapped datapoint (column "Datapoint" empty) are not known to the adapter yet. Their switch has no effect, see [A new sensor is not recognized](#new-sensor).
 
+<a id="custom-fields"></a>
+
+## Tab "Custom fields"
+
+If the station sends a field the adapter does not know yet (e.g. from a new sensor), you can map it to a state yourself. Custom fields are always written to the channel `weather.custom`, e.g. `weather.custom.pm25_ch1`, so they never get in the way of a built-in field.
+
+1. Click **Load unknown fields**. The instance must be running. The table lists every field received so far without field definition, with a suggestion. New rows are switched off.
+2. Check the **Kind** of each row. The suggestion is derived from the station key (e.g. `…tempf` → temperature, `…rain…` → rain) and the example value:
+    - **Temperature (°F)**, **Rain (in)**, **Pressure (inHg)**, **Wind speed (mph)**, **Solar radiation (W/m²)**: the station sends these values in US units. The adapter converts them and shows them in the unit chosen in the tab "Unit Settings", just like built-in fields.
+    - **Humidity (%)**: value in percent, no conversion.
+    - **Number**: value without conversion. Pick the **Unit** from the list (the same units as the built-in fields) or type it, e.g. `µg/m³` for particulate matter. The field is locked for all other kinds.
+    - **Text**: for values that are not numbers, e.g. model names.
+3. Switch the wanted rows to **Active** and save. The instance restarts. With the next data packet of the station the adapter creates the states.
+
+    ![Tab "Custom fields" with two active fields](../img/custom-fields-tab.png)
+
+Good to know:
+
+- Custom fields are available for the listener only (Wunderground and Ecowitt). Scheduler and gateway send fixed data structures.
+- The **Example value** was received when the table was loaded. The current value is in the state or in `info.fields`.
+- If the station reports `-9999` (sensor not connected) or text for a number kind, the value is skipped.
+- If you change the kind later, the adapter adjusts the state (type and unit) with the next value. Recorded history is not converted.
+- If a later version of the adapter knows the field, it writes it to the normal state. The row disappears with the next **Load unknown fields**, and the old state in `weather.custom` shows up in the tab "Cleanup".
+- The link **Report a field so that it is built into the adapter** opens a prepared form on GitHub.
+
 <a id="cleanup"></a>
 
 ## Tab "Cleanup"
@@ -144,7 +170,7 @@ Tab "Cleanup": **Find obsolete states**, check the list, **Delete selected state
 ### A new sensor is not recognized
 
 1. Check that the station sends the values at all: `info.fields` must contain an entry with the station key. On first reception the log shows "New unmapped field received from …" once.
-2. If the entry has `"datafield": null`, the adapter does not know the field yet. Please open an [issue on GitHub](https://github.com/phifogg/ioBroker.sainlogic/issues) and attach the entry from `info.fields` (station key and sample value are enough).
+2. If the entry has `"datafield": null`, the adapter does not know the field yet. You can map it to a state yourself right away in the [tab "Custom fields"](#custom-fields). To get it built in, please report it with the [form on GitHub](https://github.com/phifogg/ioBroker.sainlogic/issues/new?template=new_field.yml) and attach the entry from `info.fields`.
 3. If the field is missing in `info.fields`, the station does not send it. Check the sensor in the app of the station. In listener mode the Ecowitt protocol often delivers more fields than Wunderground.
 
 ### After changing the protocol or the station
@@ -159,7 +185,10 @@ Tab "Cleanup": **Find obsolete states**, check the list, **Delete selected state
 The table only contains fields that have been received. Wait for the next data packet of the station (or the next scheduler interval) and click **Load received fields** again.
 
 **The button reports an error.**
-The buttons in both tabs need a running instance. Start the instance and try again.
+The buttons in all three tabs need a running instance. Start the instance and try again.
+
+**"Load unknown fields" shows an empty table.**
+The station has only sent fields the adapter knows so far, so there is nothing to map.
 
 **I switched a field off, but the state is still there.**
 That is intended: switching off only stops the updates. Delete the state in the tab "Cleanup".

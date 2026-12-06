@@ -523,7 +523,7 @@ describe('Guide links', () => {
     const jsonConfig = require('./admin/jsonConfig.json');
 
     it('link to existing anchors of the German and English guide, one visible per language', () => {
-        for (const tab of ['fields', 'cleanup']) {
+        for (const tab of ['fields', 'customFields', 'cleanup']) {
             const items = jsonConfig.items[tab].items;
             for (const lang of ['de', 'en']) {
                 const link = items[`guide_${tab}_${lang}`];
