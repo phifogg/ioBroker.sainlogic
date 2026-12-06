@@ -457,6 +457,148 @@
                 }
             }
         },
+        "customFields": {
+            "type": "panel",
+            "label": "Custom fields",
+            "items": {
+                "customFieldsIntro": {
+                    "type": "staticText",
+                    "text": "Fields the adapter does not know yet can be written to own states in the channel weather.custom. Load the unknown fields, check the suggested kind and switch on the rows you want. If a later version of the adapter knows the field, it is written to its normal state and the row disappears on the next load.",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "loadCustomFields": {
+                    "newLine": true,
+                    "type": "sendTo",
+                    "label": "Load unknown fields",
+                    "command": "loadCustomFields",
+                    "jsonData": "{\"table\": ${JSON.stringify(data.custom_fields || [])}}",
+                    "useNative": true,
+                    "showProcess": true,
+                    "variant": "outlined",
+                    "help": "Adds every unknown field received so far with a suggestion; existing rows keep their settings. The instance must be running.",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 6,
+                    "lg": 4,
+                    "xl": 4
+                },
+                "custom_fields": {
+                    "newLine": true,
+                    "type": "table",
+                    "label": "Custom fields",
+                    "noDelete": true,
+                    "export": true,
+                    "items": [
+                        {
+                            "type": "checkbox",
+                            "attr": "enabled",
+                            "title": "Active",
+                            "width": "8%",
+                            "default": false
+                        },
+                        {
+                            "type": "text",
+                            "attr": "source",
+                            "title": "Source",
+                            "width": "12%",
+                            "readOnly": true,
+                            "filter": true,
+                            "sort": true
+                        },
+                        {
+                            "type": "text",
+                            "attr": "key",
+                            "title": "Station key",
+                            "width": "16%",
+                            "readOnly": true,
+                            "filter": true,
+                            "sort": true
+                        },
+                        {
+                            "type": "text",
+                            "attr": "sample",
+                            "title": "Example value",
+                            "width": "14%",
+                            "readOnly": true
+                        },
+                        {
+                            "type": "select",
+                            "attr": "kind",
+                            "title": "Kind",
+                            "width": "18%",
+                            "default": "number",
+                            "options": [
+                                {
+                                    "label": "Temperature (°F)",
+                                    "value": "temperature"
+                                },
+                                {
+                                    "label": "Rain (in)",
+                                    "value": "rain"
+                                },
+                                {
+                                    "label": "Pressure (inHg)",
+                                    "value": "pressure"
+                                },
+                                {
+                                    "label": "Wind speed (mph)",
+                                    "value": "wind"
+                                },
+                                {
+                                    "label": "Solar radiation (W/m²)",
+                                    "value": "solar"
+                                },
+                                {
+                                    "label": "Humidity (%)",
+                                    "value": "humidity"
+                                },
+                                {
+                                    "label": "Number",
+                                    "value": "number"
+                                },
+                                {
+                                    "label": "Text",
+                                    "value": "text"
+                                }
+                            ]
+                        },
+                        {
+                            "type": "text",
+                            "attr": "unit",
+                            "title": "Unit",
+                            "width": "8%",
+                            "default": ""
+                        },
+                        {
+                            "type": "text",
+                            "attr": "id",
+                            "title": "Target state",
+                            "width": "24%",
+                            "readOnly": true
+                        }
+                    ],
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "customFieldsHint": {
+                    "newLine": true,
+                    "type": "staticText",
+                    "text": "The unit is only used for the kind 'Number'; the other kinds follow the units chosen in the tab 'Unit Settings'. The example value was received when the table was loaded.",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                }
+            }
+        },
         "cleanup": {
             "type": "panel",
             "label": "Cleanup",
