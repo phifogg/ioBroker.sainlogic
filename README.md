@@ -163,6 +163,7 @@ Station does not answer to scheduler commands, so only listener mode is supporte
 - Guide for the tabs 'Fields' and 'Cleanup' in English and German (`docs/`), linked from the admin
 - Admin settings are translated into all languages; unused translation keys of the old admin page removed
 - New tab 'Fields': choose which fields are written (all known fields or only fields enabled in a table), switch off whole channel groups and load the received fields into the table
+- `info.fields` suggests for every unknown field how it could be stored (state in `weather.custom`, kind like temperature °F or rain in, unit); preparation for mapping unknown fields in the admin
 
 ### 1.6.1 (2026-12-04)
 - Removed empty min/max limits stored by 1.3.0 (e.g. `soilad`), which caused "greater than max null" warnings on every update (#395)
