@@ -153,7 +153,7 @@ Station does not answer to scheduler commands, so only listener mode is supporte
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 2.0.0 (2026-12-06)
 - New tab 'Fields': choose which fields are written (all known fields or only fields enabled in a table), switch off whole channel groups and load the received fields into the table
 - New tab 'Custom fields': fields the adapter does not know yet can be written to own states in `weather.custom`, with a kind (temperature °F, rain in, pressure inHg, wind mph, solar W/m², humidity, number with unit, text) that follows the display units like the built-in fields; units for numbers can be picked from the units of the built-in fields or entered freely
 - New tab 'Cleanup': find and delete states that are switched off, outdated or no longer defined and were not updated for a given number of days; buttons to select or deselect all states of the list
@@ -196,14 +196,6 @@ Station does not answer to scheduler commands, so only listener mode is supporte
 - Scheduler: handles responses split over several TCP packets, adds a 10 s connection timeout and no longer queries a gateway when no gateway address is set
 - Improved stability: fewer database lookups per update, no more errors for unknown fields, failed gateway requests are logged instead of crashing
 - Updated dependencies
-
-### 1.3.0 (2026-11-10)
-- #331 Added WH51 raw soil moisture AD values (soilad1 - soilad16)
-- #319 Added WH52 / DP110 soil sensor (moisture, temperature, EC, AD values, battery)
-- Added WN20 rain gauge battery voltage (wn20batt)
-- Fixed channel numbers 10 and higher being mapped to the wrong channel (e.g. soilmoisture12 overwrote channel 2)
-- Restored automated npm deploy via trusted publishing
-- Updated @iobroker/testing to 6.3.1
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
