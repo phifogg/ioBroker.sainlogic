@@ -461,6 +461,30 @@
             "type": "panel",
             "label": "Custom fields",
             "items": {
+                "guide_customFields_de": {
+                    "type": "staticLink",
+                    "text": "Guide",
+                    "href": "https://github.com/phifogg/ioBroker.sainlogic/blob/master/docs/de/README.md#eigene-felder",
+                    "target": "_blank",
+                    "hidden": "_system.language !== 'de'",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "guide_customFields_en": {
+                    "type": "staticLink",
+                    "text": "Guide",
+                    "href": "https://github.com/phifogg/ioBroker.sainlogic/blob/master/docs/en/README.md#custom-fields",
+                    "target": "_blank",
+                    "hidden": "_system.language === 'de'",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
                 "customFieldsIntro": {
                     "type": "staticText",
                     "text": "Fields the adapter does not know yet can be written to own states in the channel weather.custom. Load the unknown fields, check the suggested kind and switch on the rows you want. If a later version of the adapter knows the field, it is written to its normal state and the row disappears on the next load.",
@@ -504,7 +528,7 @@
                             "type": "text",
                             "attr": "source",
                             "title": "Source",
-                            "width": "11%",
+                            "width": "10%",
                             "readOnly": true,
                             "filter": true,
                             "sort": true
@@ -522,14 +546,14 @@
                             "type": "text",
                             "attr": "sample",
                             "title": "Example value",
-                            "width": "10%",
+                            "width": "9%",
                             "readOnly": true
                         },
                         {
                             "type": "select",
                             "attr": "kind",
                             "title": "Kind",
-                            "width": "18%",
+                            "width": "16%",
                             "default": "number",
                             "options": [
                                 {
@@ -570,7 +594,7 @@
                             "type": "autocomplete",
                             "attr": "unit",
                             "title": "Unit",
-                            "width": "15%",
+                            "width": "12%",
                             "freeSolo": true,
                             "disabled": "data.kind !== 'number'",
                             "default": "",
@@ -594,7 +618,7 @@
                             "type": "text",
                             "attr": "id",
                             "title": "Target state",
-                            "width": "24%",
+                            "width": "31%",
                             "readOnly": true
                         }
                     ],
@@ -608,6 +632,18 @@
                     "newLine": true,
                     "type": "staticText",
                     "text": "The unit is only used for the kind 'Number'; the other kinds follow the units chosen in the tab 'Unit Settings'. The example value was received when the table was loaded.",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
+                "reportField": {
+                    "newLine": true,
+                    "type": "staticLink",
+                    "text": "Report a field so that it is built into the adapter",
+                    "href": "https://github.com/phifogg/ioBroker.sainlogic/issues/new?template=new_field.yml",
+                    "target": "_blank",
                     "xs": 12,
                     "sm": 12,
                     "md": 12,

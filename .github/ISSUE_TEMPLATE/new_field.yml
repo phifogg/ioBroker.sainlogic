@@ -1,0 +1,58 @@
+name: New field
+description: The station sends a field the adapter does not know yet
+title: 'New field: '
+labels: ['enhancement']
+body:
+    - type: markdown
+      attributes:
+          value: |
+              Thanks for reporting a field! Until it is built in, you can already write it to a state of your own in the tab **Custom fields** of the instance settings.
+              The values below are in the state `info.fields` (entry with `"datafield": null`) and in the tab **Custom fields** after **Load unknown fields**.
+    - type: dropdown
+      id: source
+      attributes:
+          label: Protocol
+          options:
+              - Ecowitt
+              - Wunderground
+      validations:
+          required: true
+    - type: input
+      id: key
+      attributes:
+          label: Station key
+          description: Name of the field as sent by the station
+          placeholder: pm25_ch1
+      validations:
+          required: true
+    - type: input
+      id: samples
+      attributes:
+          label: Example values
+          description: One or more received values
+          placeholder: 12.5, 13, 9.8
+      validations:
+          required: true
+    - type: input
+      id: meaning
+      attributes:
+          label: Meaning and unit
+          description: What the value is, in the unit the station sends it (if known)
+          placeholder: PM2.5 particulate matter of sensor channel 1 in µg/m³
+    - type: input
+      id: sensor
+      attributes:
+          label: Sensor and station
+          description: Sensor model and station / gateway with firmware
+          placeholder: WH41 on GW1100A V2.1.4
+    - type: textarea
+      id: entry
+      attributes:
+          label: Entry of info.fields
+          description: Copy the entry of the field from the state `info.fields` (the adapter removes passwords and passkeys)
+          render: json
+    - type: input
+      id: version
+      attributes:
+          label: Adapter version
+          placeholder: 2.0.0
