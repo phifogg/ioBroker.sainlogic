@@ -8,6 +8,7 @@ const proxyquire = require('proxyquire');
 const {
     CUSTOM_CHANNEL,
     CUSTOM_FIELD_KINDS,
+    CUSTOM_NUMBER_UNITS,
     CustomFields,
     mergeCustomFields,
     sanitizeKey,
@@ -435,6 +436,25 @@ describe('Custom fields admin config', () => {
             Object.entries(CUSTOM_FIELD_KINDS).map(([value, kind]) => ({ label: kind.label, value })),
         );
         expect(ioPackage.native.custom_fields).to.deep.equal([]);
+    });
+
+    it('offers the fixed units of the built-in fields, free text allowed, only for the kind number', () => {
+        const unitColumn = items.custom_fields.items.find(column => column.attr === 'unit');
+        expect(unitColumn).to.include({ type: 'autocomplete', freeSolo: true });
+        expect(unitColumn?.options).to.deep.equal([...CUSTOM_NUMBER_UNITS]);
+        expect(CUSTOM_NUMBER_UNITS).to.include.members(['µg/m³', 'ppm', '%', 'V']);
+        const disabled = (/** @type {object} */ data) => new Function('data', `return ${unitColumn?.disabled}`)(data);
+        expect(disabled({ kind: 'number' })).to.equal(false);
+        expect(disabled({ kind: 'temperature' })).to.equal(true);
+        const widths = items.custom_fields.items.map(column => parseInt(column.width, 10));
+        expect(widths.reduce((sum, width) => sum + width, 0)).to.equal(100);
+    });
+
+    it('uses the same spelling for particulate matter as the suggestions', () => {
+        const pm = DATAFIELDS.filter(def => /^pm/.test(def.id));
+        expect(pm.length).to.be.greaterThan(0);
+        expect(pm.map(def => def.unit)).to.satisfy((/** @type {string[]} */ units) => units.every(u => u === 'µg/m³'));
+        expect(suggestCustomField('pm25_ch1', '1').unit).to.equal('µg/m³');
     });
 
     it('sends the current table with the load button', () => {
