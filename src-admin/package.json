@@ -1,0 +1,29 @@
+{
+    "name": "iobroker-admin-component-sainlogic",
+    "private": true,
+    "version": "0.0.0",
+    "scripts": {
+        "start": "vite",
+        "build": "vite build",
+        "check-ts": "tsc --noEmit"
+    },
+    "devDependencies": {
+        "@emotion/react": "^11.14.0",
+        "@emotion/styled": "^11.14.1",
+        "@iobroker/gui-components": "^10.4.6",
+        "@iobroker/json-config": "^10.1.22",
+        "@module-federation/runtime": "^2.9.3",
+        "@module-federation/vite": "^1.24.0",
+        "@mui/icons-material": "^9.5.0",
+        "@mui/material": "^9.5.0",
+        "@types/react": "^19.3.0",
+        "@types/react-dom": "^19.3.0",
+        "@vitejs/plugin-react": "^6.3.0",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1",
+        "vite": "^8.3.8",
+        "vite-plugin-commonjs": "^0.10.4",
+        "@iobroker/types": "^7.2.5",
+        "typescript": "~6.0.3"
+    }
+}

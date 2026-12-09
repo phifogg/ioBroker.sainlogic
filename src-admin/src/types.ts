@@ -1,0 +1,42 @@
+/** One entry of the json state `info.fields`, see lib/fieldregistry.js */
+export interface FieldRegistryEntry {
+    /** wunderground | ecowitt | scheduler | gateway */
+    source: string;
+    /** raw key as sent by the station */
+    key: string;
+    /** mapped DATAFIELDS id, `null` if the key is unknown */
+    datafield: string | null;
+    /** state IDs relative to the adapter namespace the key was written to */
+    targets: string[];
+    sample: string | number | boolean | null;
+    firstSeen: number;
+    lastSeen: number;
+    /** upload protocol parameter (PASSWORD, rtfreq, ...), never written to a state */
+    protocolKey?: boolean;
+    suggestion?: { id: string; kind: string; unit?: string };
+}
+
+export interface FieldTableRow {
+    enabled?: boolean;
+    source: string;
+    key: string;
+}
+
+export interface CustomFieldRow {
+    enabled?: boolean;
+    source: string;
+    key: string;
+    kind?: string;
+    unit?: string;
+    id?: string;
+}
+
+/** the part of the adapter config (native) the field overview reads */
+export interface FieldConfig {
+    field_mode?: string;
+    fields_current?: boolean;
+    fields_daily?: boolean;
+    fields_sensorinfo?: boolean;
+    field_table?: FieldTableRow[];
+    custom_fields?: CustomFieldRow[];
+}

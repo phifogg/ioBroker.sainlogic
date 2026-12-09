@@ -1,0 +1,192 @@
+{
+  "__virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_emotion_mf_1_react__loadShare__.js-DyRpKU5E.js": {
+    "file": "assets/_virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_emotion_mf_1_react__loadShare__.js-DyRpKU5E.js",
+    "name": "_virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_emotion_mf_1_react__loadShare__.js",
+    "imports": [
+      "_rolldown-runtime-9C0vUP4u.js"
+    ]
+  },
+  "__virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_emotion_mf_1_styled__loadShare__.js-BROtgAdR.js": {
+    "file": "assets/_virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_emotion_mf_1_styled__loadShare__.js-BROtgAdR.js",
+    "name": "_virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_emotion_mf_1_styled__loadShare__.js",
+    "imports": [
+      "_rolldown-runtime-9C0vUP4u.js",
+      "__virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_emotion_mf_1_react__loadShare__.js-DyRpKU5E.js"
+    ]
+  },
+  "__virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_iobroker_mf_1_gui_mf_2_components__loadShare__.js-B8npAQPY.js": {
+    "file": "assets/_virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_iobroker_mf_1_gui_mf_2_components__loadShare__.js-B8npAQPY.js",
+    "name": "_virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_iobroker_mf_1_gui_mf_2_components__loadShare__.js",
+    "imports": [
+      "_rolldown-runtime-9C0vUP4u.js",
+      "_vite-preload-helper-nldAWQd6.js",
+      "__virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_emotion_mf_1_react__loadShare__.js-DyRpKU5E.js",
+      "__virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_emotion_mf_1_styled__loadShare__.js-BROtgAdR.js"
+    ],
+    "dynamicImports": [
+      "virtual:mf:__mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__prebuild__react_mf_1_jsx_mf_2_runtime__prebuild__.js",
+      "node_modules/@sentry/browser/build/npm/esm/prod/index.js",
+      "node_modules/@iobroker/gui-components/build/Components/IconLibrary/iconLibraryData.js"
+    ]
+  },
+  "__virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare__shared-Bk0ItLei.js": {
+    "file": "assets/_virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare__shared-Bk0ItLei.js",
+    "name": "_virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare__shared",
+    "imports": [
+      "__virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_iobroker_mf_1_gui_mf_2_components__loadShare__.js-B8npAQPY.js",
+      "_vite-preload-helper-nldAWQd6.js"
+    ],
+    "dynamicImports": [
+      "virtual:mf:__mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__prebuild___mf_0_iobroker_mf_1_json_mf_2_config__prebuild__.js"
+    ]
+  },
+  "_dist-u8TVnYqB.js": {
+    "file": "assets/dist-u8TVnYqB.js",
+    "name": "dist",
+    "imports": [
+      "_utils-DWTXoa-g.js"
+    ]
+  },
+  "_helpers-B3CfBgb-.js": {
+    "file": "assets/helpers-B3CfBgb-.js",
+    "name": "helpers",
+    "imports": [
+      "_utils-DWTXoa-g.js"
+    ]
+  },
+  "_rolldown-runtime-9C0vUP4u.js": {
+    "file": "assets/rolldown-runtime-9C0vUP4u.js",
+    "name": "rolldown-runtime"
+  },
+  "_utils-DWTXoa-g.js": {
+    "file": "assets/utils-DWTXoa-g.js",
+    "name": "utils"
+  },
+  "_vite-preload-helper-nldAWQd6.js": {
+    "file": "assets/vite-preload-helper-nldAWQd6.js",
+    "name": "vite-preload-helper"
+  },
+  "index.html": {
+    "file": "assets/index-P2Xu9kJm.js",
+    "name": "index",
+    "src": "index.html",
+    "isEntry": true
+  },
+  "node_modules/@iobroker/gui-components/build/Components/IconLibrary/iconLibraryData.js": {
+    "file": "assets/iconLibraryData-B5fiyl1C.js",
+    "name": "iconLibraryData",
+    "src": "node_modules/@iobroker/gui-components/build/Components/IconLibrary/iconLibraryData.js",
+    "isDynamicEntry": true
+  },
+  "node_modules/@sentry/browser/build/npm/esm/prod/index.js": {
+    "file": "assets/prod-XemVcAym.js",
+    "name": "prod",
+    "src": "node_modules/@sentry/browser/build/npm/esm/prod/index.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "__virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_iobroker_mf_1_gui_mf_2_components__loadShare__.js-B8npAQPY.js"
+    ]
+  },
+  "node_modules/react-qr-code/lib/index.mjs": {
+    "file": "assets/lib-3SzKeK5f.js",
+    "name": "lib",
+    "src": "node_modules/react-qr-code/lib/index.mjs",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-9C0vUP4u.js",
+      "__virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_iobroker_mf_1_gui_mf_2_components__loadShare__.js-B8npAQPY.js",
+      "__virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_emotion_mf_1_react__loadShare__.js-DyRpKU5E.js"
+    ]
+  },
+  "src/Components.tsx": {
+    "file": "assets/Components-CqlfNaXK.js",
+    "name": "Components",
+    "src": "src/Components.tsx",
+    "isEntry": true,
+    "imports": [
+      "__virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_emotion_mf_1_react__loadShare__.js-DyRpKU5E.js",
+      "__virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_iobroker_mf_1_gui_mf_2_components__loadShare__.js-B8npAQPY.js",
+      "__virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare__shared-Bk0ItLei.js"
+    ]
+  },
+  "virtual:mf-REMOTE_ENTRY_ID:__mfe_internal__ConfigCustomSainlogicSet__customComponents_js": {
+    "file": "customComponents.js",
+    "name": "remoteEntry",
+    "src": "virtual:mf-REMOTE_ENTRY_ID:__mfe_internal__ConfigCustomSainlogicSet__customComponents_js",
+    "imports": [
+      "_dist-u8TVnYqB.js",
+      "_helpers-B3CfBgb-.js",
+      "_vite-preload-helper-nldAWQd6.js"
+    ],
+    "dynamicImports": [
+      "src/Components.tsx",
+      "virtual:mf-localSharedImportMap:__mfe_internal__ConfigCustomSainlogicSet__mf_owner__1"
+    ]
+  },
+  "virtual:mf-localSharedImportMap:__mfe_internal__ConfigCustomSainlogicSet__mf_owner__1": {
+    "file": "assets/_virtual_mf-localSharedImportMap___mfe_internal__ConfigCustomSainlogicSet__mf_owner__1-DrItGdSn.js",
+    "name": "_virtual_mf-localSharedImportMap___mfe_internal__ConfigCustomSainlogicSet__mf_owner__1",
+    "src": "virtual:mf-localSharedImportMap:__mfe_internal__ConfigCustomSainlogicSet__mf_owner__1",
+    "isDynamicEntry": true,
+    "imports": [
+      "_dist-u8TVnYqB.js",
+      "_vite-preload-helper-nldAWQd6.js"
+    ],
+    "dynamicImports": [
+      "__virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_emotion_mf_1_react__loadShare__.js-DyRpKU5E.js",
+      "virtual:mf:__mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__prebuild__react_mf_1_jsx_mf_2_runtime__prebuild__.js",
+      "__virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_iobroker_mf_1_gui_mf_2_components__loadShare__.js-B8npAQPY.js",
+      "__virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_emotion_mf_1_styled__loadShare__.js-BROtgAdR.js",
+      "virtual:mf:__mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__prebuild___mf_0_iobroker_mf_1_json_mf_2_config__prebuild__.js"
+    ]
+  },
+  "virtual:mf:__mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__prebuild___mf_0_iobroker_mf_1_json_mf_2_config__prebuild__.js": {
+    "file": "assets/_virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__prebuild___mf_0_iobroker_mf_1_json_mf_2_config__prebuild__-BY52CUMN.js",
+    "name": "_virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__prebuild___mf_0_iobroker_mf_1_json_mf_2_config__prebuild__",
+    "src": "virtual:mf:__mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__prebuild___mf_0_iobroker_mf_1_json_mf_2_config__prebuild__.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-9C0vUP4u.js",
+      "__virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_emotion_mf_1_react__loadShare__.js-DyRpKU5E.js",
+      "__virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_iobroker_mf_1_gui_mf_2_components__loadShare__.js-B8npAQPY.js",
+      "_dist-u8TVnYqB.js",
+      "_vite-preload-helper-nldAWQd6.js"
+    ],
+    "dynamicImports": [
+      "node_modules/react-qr-code/lib/index.mjs"
+    ]
+  },
+  "virtual:mf:__mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__prebuild__react_mf_1_jsx_mf_2_runtime__prebuild__.js": {
+    "file": "assets/_virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__prebuild__react_mf_1_jsx_mf_2_runtime__prebuild__-BWTOCVCn.js",
+    "name": "_virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__prebuild__react_mf_1_jsx_mf_2_runtime__prebuild__",
+    "src": "virtual:mf:__mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__prebuild__react_mf_1_jsx_mf_2_runtime__prebuild__.js",
+    "isDynamicEntry": true,
+    "imports": [
+      "_rolldown-runtime-9C0vUP4u.js"
+    ]
+  },
+  "virtual:mf:__mfe_internal__ConfigCustomSainlogicSet__mf_owner__1__H_A_I__hostAutoInit__H_A_I__.js": {
+    "file": "assets/hostInit-DImALFpN.js",
+    "name": "hostInit",
+    "src": "virtual:mf:__mfe_internal__ConfigCustomSainlogicSet__mf_owner__1__H_A_I__hostAutoInit__H_A_I__.js",
+    "imports": [
+      "_helpers-B3CfBgb-.js",
+      "_vite-preload-helper-nldAWQd6.js"
+    ],
+    "dynamicImports": [
+      "virtual:mf-REMOTE_ENTRY_ID:__mfe_internal__ConfigCustomSainlogicSet__customComponents_js",
+      "virtual:mf-localSharedImportMap:__mfe_internal__ConfigCustomSainlogicSet__mf_owner__1"
+    ]
+  },
+  "virtual:mf:__mfe_internal__ConfigCustomSainlogicSet__mf_owner__1__P_S__pendingShares__P_S__.js": {
+    "file": "assets/pendingShares-CezrZ6mY.js",
+    "name": "pendingShares",
+    "src": "virtual:mf:__mfe_internal__ConfigCustomSainlogicSet__mf_owner__1__P_S__pendingShares__P_S__.js",
+    "imports": [
+      "_vite-preload-helper-nldAWQd6.js"
+    ],
+    "dynamicImports": [
+      "virtual:mf-localSharedImportMap:__mfe_internal__ConfigCustomSainlogicSet__mf_owner__1"
+    ]
+  }
+}

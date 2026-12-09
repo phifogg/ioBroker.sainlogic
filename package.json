@@ -1,6 +1,6 @@
 {
   "name": "iobroker.sainlogic",
-  "version": "2.0.1",
+  "version": "2.1.0-alpha.0",
   "description": "Read data from a sainlogic based weather station",
   "engines": {
     "node": ">=22.12"
@@ -72,7 +72,9 @@
     "check": "tsc --noEmit",
     "lint": "eslint -c eslint.config.mjs .",
     "translate": "translate-adapter",
-    "release": "release-script"
+    "release": "release-script",
+    "build:admin": "node tasks/build-admin.js",
+    "check:admin": "cd src-admin && npm run check-ts"
   },
   "bugs": {
     "url": "https://github.com/phifogg/ioBroker.sainlogic/issues"
