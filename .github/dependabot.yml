@@ -25,6 +25,41 @@ updates:
           - 'minor'
           - 'patch'
 
+  # React components of the admin; CI type checks and builds them, the committed build in admin/custom/
+  # only changes with the next npm run build:admin
+  - package-ecosystem: 'npm'
+    directory: '/src-admin'
+    schedule:
+      interval: 'weekly'
+    open-pull-requests-limit: 10
+    labels:
+      - 'dependencies'
+    cooldown:
+      default-days: 7
+    ignore:
+      # shared with the admin at runtime (module federation): major versions follow the GUI API generation of
+      # the admin (guiApi in admin/jsonConfig.json), not the newest release
+      - dependency-name: 'react'
+        update-types: ['version-update:semver-major']
+      - dependency-name: 'react-dom'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@types/react*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@mui/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@emotion/*'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@iobroker/gui-components'
+        update-types: ['version-update:semver-major']
+      - dependency-name: '@iobroker/json-config'
+        update-types: ['version-update:semver-major']
+    groups:
+      admin-components:
+        dependency-type: 'development'
+        update-types:
+          - 'minor'
+          - 'patch'
+
   - package-ecosystem: 'github-actions'
     directory: '/'
     schedule:

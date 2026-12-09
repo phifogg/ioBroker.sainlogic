@@ -40,6 +40,28 @@ jobs:
                   type-checking: true
                   lint: true
 
+    # React components of the admin (src-admin/): type check and build, so that errors and dependency
+    # updates that break the build show up here. The committed build in admin/custom/ is not compared.
+    admin-components:
+        if: contains(github.event.head_commit.message, '[skip ci]') == false
+
+        runs-on: ubuntu-latest
+
+        defaults:
+            run:
+                working-directory: src-admin
+
+        steps:
+            - uses: actions/checkout@v7
+            - uses: actions/setup-node@v7
+              with:
+                  node-version: '24.x'
+                  cache: 'npm'
+                  cache-dependency-path: src-admin/package-lock.json
+            - run: npm ci
+            - run: npm run check-ts
+            - run: npm run build
+
     # Runs adapter tests on all supported node versions and OSes
     adapter-tests:
         needs: check-and-lint
@@ -61,7 +83,7 @@ jobs:
 
     # Deploys the final package to NPM
     deploy:
-        needs: [check-and-lint, adapter-tests]
+        needs: [check-and-lint, admin-components, adapter-tests]
 
         # Needed to create GitHub releases and for npm trusted publishing
         permissions:
