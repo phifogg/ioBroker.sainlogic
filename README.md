@@ -109,17 +109,18 @@ In the tab 'Unit Settings' you can choose the display unit for rain (mm, in), te
 
 The adapter records every field the station sends (listener, scheduler and gateway) in the state `info.fields` as JSON: source (`wunderground`, `ecowitt`, `scheduler`, `gateway`), raw key (e.g. `tempf`, `soilmoisture12`), mapped datapoint (`null` if the adapter does not know the field yet), target states, last value and when it was first/last received. Station credentials (`ID`, `PASSWORD`, `PASSKEY`) are stored without their value. The state is written at most once per minute.
 
-Upload protocol parameters (Wunderground `ID`, `PASSWORD`, `action`, `realtime`, `rtfreq`, Ecowitt `PASSKEY`) are marked with `protocolKey: true` and are not shown in the field table. Other unknown fields are logged once on info level. If your station sends a field the adapter does not support yet, please attach the matching entry of `info.fields` to an issue.
+Upload protocol parameters (Wunderground `ID`, `PASSWORD`, `action`, `realtime`, `rtfreq`, Ecowitt `PASSKEY`) are marked with `protocolKey: true` and are not shown in the overview of the tab 'Fields'. Other unknown fields are logged once on info level. If your station sends a field the adapter does not support yet, please attach the matching entry of `info.fields` to an issue.
 
 ### Field settings
 
 A step-by-step guide for the tabs 'Fields' and 'Cleanup' with common tasks is available in [English](docs/en/README.md) and [German](docs/de/README.md). The tabs link to it, too.
 
-In the tab 'Fields' you choose which fields are written to states:
+In the tab 'Fields' (requires admin 8 or newer) you choose which fields are written to states:
 
-- **Field mode**: 'Create all known fields' (default, as in earlier versions) or 'Only fields enabled in the table'.
-- **Channel groups**: switch off all current values (`weather.current`), daily values (`weather.daily`) or sensor battery and signal values (`weather.info`) at once. A switched off group wins over the table. Max and min values are selected in the 'Scheduler' tab.
-- **Field table**: one row per source and station key, e.g. `wunderground` / `tempf` or `scheduler` / `indoortemp`, with an 'Active' switch and the mapped datapoint and target states. Only the switch can be changed: rows are added by 'Load received fields', which adds every field the adapter has received so far (see `info.fields`, the station is not queried; the instance must be running) and keeps the switches of existing rows. New fields are added switched on in mode 'Create all known fields' and switched off in mode 'Only fields enabled in the table'. Fields without a row follow the field mode. Last values and reception times of all fields are in the state `info.fields`.
+- **Field mode**: 'Create all known fields' (default, as in earlier versions) or 'Only fields switched on below'.
+- **Channel groups**: switch off all current values (`weather.current`), daily values (`weather.daily`) or sensor battery and signal values (`weather.info`) at once. A switched off group wins over the switches of the fields. Max and min values are selected in the 'Scheduler' tab.
+- **Received fields**: an overview of every field in `info.fields` (the station is not queried), grouped by channel, with search and filter. Each row has a switch, the status under the current settings (also before saving), station key, target state, the live value and when it was received last. Fields with a saved switch that are not received any more are listed, too.
+- **Custom fields**: fields the adapter does not know yet can be switched on as custom fields. A dialog sets the kind (temperature °F, rain in, pressure inHg, wind mph, solar W/m², humidity, number with unit, text; converted and shown in the display units like the built-in fields) and the target state: `weather.custom.<key>` by default, or a state of your choice inside the instance outside the channels of the built-in fields.
 
 Switching a field off only stops updates: existing states are kept until they are deleted in the tab 'Cleanup'.
 
@@ -127,9 +128,9 @@ Switching a field off only stops updates: existing states are kept until they ar
 
 The tab 'Cleanup' finds states the adapter no longer writes and deletes them after confirmation:
 
-- **Switched off**: the channel group or the field is switched off in the tab 'Fields', or the max/min values are not queried by the scheduler (scheduler or the matching 'Get … Values' option switched off).
+- **Switched off**: the channel group, the field or the custom field is switched off in the tab 'Fields', or the max/min values are not queried by the scheduler (scheduler or the matching 'Get … Values' option switched off).
 - **Not updated / never updated**: no new value for more than 'Days without update' (default 30).
-- **No field definition**: states of fields the adapter does not support any more.
+- **No field definition**: states of fields the adapter does not support any more, e.g. the old state of a custom field whose target state was changed.
 
 The search uses the saved settings of the running instance. The adapter's own states in `info` (e.g. `info.fields`) are never listed. States with settings of other adapters (e.g. history, shown in the column 'Used by') are not selected automatically. 'Delete selected states' searches again and only deletes selected states that are still obsolete. Deleting a state removes its value and its settings; recorded history data and scripts stay bound to the old ID.
 
@@ -157,6 +158,7 @@ Station does not answer to scheduler commands, so only listener mode is supporte
 - Tab 'Fields': new overview of all received fields with a switch, status, target state and live value, grouped by channel, with search and filter; the status follows the settings of the tab before saving. It replaces the field table and the button 'Load received fields'; fields that are not received any more but have a switch setting are listed, too. Saved switches are kept
 - Unknown keys are stored as custom fields directly in the overview: switch them on, kind and unit in a dialog; the tab 'Custom fields' and its button 'Load unknown fields' are removed, saved custom fields are kept. The link to report a new field is in the tab 'Fields' now
 - Custom fields can be written to a target state of your choice inside the instance (not in the channels of the built-in fields); the old state stays and is offered in the tab 'Cleanup'
+- Guide (`docs/`) updated for the overview and custom fields, new screenshots
 - Requires admin 8 or newer (the overview is a React component)
 
 ### 2.0.1 (2026-12-09)

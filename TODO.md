@@ -133,9 +133,16 @@ Building blocks available in jsonConfig (admin >= 7.6.20): `table` (rows in `nat
   - [x] (c) #411 guide section, issue form `new_field.yml`, report link in the tab.
   - Live test (2026-12-06): station sends no unknown key; one WU test request with `soiltempf` / `AqPM2.5` created `weather.custom.soiltempf` = 10 °C and `weather.custom.AqPM2_5` = 8 µg/m³.
   - Follow-ups of the cleanup tab: #406 select / deselect all, #407 the days threshold applies to every reason.
-- [ ] **Phase 3 (optional): custom target IDs / React editor**
+- [x] **Phase 3: React field editor / custom target IDs**
   - Allow custom target state IDs; ioBroker has no rename, so a changed ID creates a new state — migration hint in the UI, validate against `FORBIDDEN_CHARS` and keep inside the adapter namespace.
   - Custom React component (`custom` jsonConfig type) only if the table turns out to be too limited.
+  - Decisions: admin >= 8, `src-admin/` with vite + module federation (like ioBroker.ping), build output committed in `admin/custom/` (`npm run build:admin`, the URL carries a build hash); custom target IDs only for custom fields.
+  - [x] Step 1 #418 / #419: read-only overview of `info.fields` (status, target, live value, grouped, search / filter).
+  - [x] Step 2a #420 / #421: switch per row (`native.field_table`), field table and "Load received fields" removed, fields not received any more listed.
+  - [x] Step 2b #422: custom fields in the overview (switch, dialog for kind / unit), tab "Custom fields" removed.
+  - [x] Step 3 #423: custom target states for custom fields (`checkCustomFieldId`, `RESERVED_CHANNELS`), cleanup knows them.
+  - [x] Step 2c: guide and screenshots updated.
+  - Open: CI does not build `src-admin/` or run `npm run check:admin`; a stale `admin/custom/` is only caught by the build-hash test.
 
 ---
 
