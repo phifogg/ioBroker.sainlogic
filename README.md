@@ -156,6 +156,7 @@ Station does not answer to scheduler commands, so only listener mode is supporte
 ### **WORK IN PROGRESS**
 - Tab 'Fields': new overview of all received fields with a switch, status, target state and live value, grouped by channel, with search and filter; the status follows the settings of the tab before saving. It replaces the field table and the button 'Load received fields'; fields that are not received any more but have a switch setting are listed, too. Saved switches are kept
 - Unknown keys are stored as custom fields directly in the overview: switch them on, kind and unit in a dialog; the tab 'Custom fields' and its button 'Load unknown fields' are removed, saved custom fields are kept. The link to report a new field is in the tab 'Fields' now
+- Custom fields can be written to a target state of your choice inside the instance (not in the channels of the built-in fields); the old state stays and is offered in the tab 'Cleanup'
 - Requires admin 8 or newer (the overview is a React component)
 
 ### 2.0.1 (2026-12-09)

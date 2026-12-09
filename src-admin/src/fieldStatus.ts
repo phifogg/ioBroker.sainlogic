@@ -43,6 +43,29 @@ export function customFieldId(key: string): string {
     return `${CUSTOM_CHANNEL}.${key.replace(/[^A-Za-z0-9_-]/g, '_')}`;
 }
 
+// same as CUSTOM_ID_PATTERN in lib/customfields.js
+const CUSTOM_ID_PATTERN = /^[A-Za-z0-9_-]+(\.[A-Za-z0-9_-]+)+$/;
+
+/**
+ * Same as checkCustomFieldId in lib/customfields.js; the reserved channels (built-in fields, instance
+ * states) come from the schema of the component, a test compares them with RESERVED_CHANNELS.
+ */
+export function checkCustomFieldId(id: string, reserved: string[]): 'format' | 'reserved' | null {
+    if (!CUSTOM_ID_PATTERN.test(id)) {
+        return 'format';
+    }
+    if (reserved.some(channel => id === channel || id.startsWith(`${channel}.`))) {
+        return 'reserved';
+    }
+    return null;
+}
+
+/** same as customFieldTarget in lib/customfields.js */
+export function customFieldTarget(row: Pick<CustomFieldRow, 'key' | 'id'>, reserved: string[]): string {
+    const id = typeof row.id === 'string' ? row.id.trim() : '';
+    return id && !checkCustomFieldId(id, reserved) ? id : customFieldId(row.key);
+}
+
 export function isActive(status: FieldStatus): boolean {
     return status === 'active' || status === 'custom';
 }
@@ -51,9 +74,9 @@ export class FieldStatusResolver {
     private readonly tableMode: boolean;
     private readonly disabledPrefixes: string[];
     private readonly rows = new Map<string, boolean>();
-    private readonly customRows = new Map<string, boolean>();
+    private readonly customRows = new Map<string, { enabled: boolean; target: string }>();
 
-    constructor(config: FieldConfig) {
+    constructor(config: FieldConfig, reserved: string[] = []) {
         this.tableMode = config.field_mode === 'table';
         // switches missing in configs of earlier versions mean "on"
         this.disabledPrefixes = CHANNEL_GROUPS.filter(group => config[group.config] === false).map(g => g.prefix);
@@ -69,19 +92,32 @@ export class FieldStatusResolver {
             }
         }
 
+        // like the constructor of CustomFields: two different keys must not share a target state
+        const owners = new Map<string, string>();
         for (const row of (Array.isArray(config.custom_fields) ? config.custom_fields : []) as CustomFieldRow[]) {
             if (typeof row?.source !== 'string' || typeof row?.key !== 'string' || !row.key) {
                 continue;
             }
             const id = rowKey(row.source, row.key);
             // custom fields must be switched on explicitly; an enabled row wins over a disabled duplicate
-            this.customRows.set(id, this.customRows.get(id) === true || row.enabled === true);
+            if (this.customRows.get(id)?.enabled) {
+                continue;
+            }
+            let target = customFieldTarget(row, reserved);
+            const enabled = row.enabled === true;
+            if (enabled && owners.has(target) && owners.get(target) !== row.key) {
+                target = customFieldId(row.key);
+            }
+            if (enabled) {
+                owners.set(target, row.key);
+            }
+            this.customRows.set(id, { enabled, target });
         }
     }
 
     /** the switch of an unknown key: whether its custom field is switched on */
     isCustomSwitchedOn(source: string, key: string): boolean {
-        return this.customRows.get(rowKey(source, key)) === true;
+        return this.customRows.get(rowKey(source, key))?.enabled === true;
     }
 
     /** the switch of a built-in field: its table row, or the field mode if it has none */
@@ -106,11 +142,10 @@ export class FieldStatusResolver {
         if (!field.datafield) {
             // unknown keys: only the listener writes custom fields
             const custom = this.customRows.get(rowKey(field.source, field.key));
-            const target = customFieldId(field.key);
-            if (custom === true) {
-                return { status: 'custom', target };
+            if (!custom) {
+                return { status: 'unknown', target: null };
             }
-            return { status: custom === false ? 'customOff' : 'unknown', target: custom === false ? target : null };
+            return { status: custom.enabled ? 'custom' : 'customOff', target: custom.target };
         }
 
         const targets = field.targets.length ? field.targets : [];
@@ -222,7 +257,7 @@ export function findCustomField(
 export function setCustomField(
     table: CustomFieldRow[] | undefined,
     field: FieldRegistryEntry,
-    change: Partial<Pick<CustomFieldRow, 'enabled' | 'kind' | 'unit'>>,
+    change: Partial<Pick<CustomFieldRow, 'enabled' | 'kind' | 'unit' | 'id'>>,
 ): CustomFieldRow[] {
     const rows = Array.isArray(table) ? table.filter(row => row && typeof row === 'object') : [];
     const sample = field.sample === null || field.sample === undefined ? undefined : String(field.sample);
@@ -232,7 +267,7 @@ export function setCustomField(
             return row;
         }
         found = true;
-        return { ...row, ...change, id: customFieldId(field.key), ...(sample !== undefined ? { sample } : {}) };
+        return { ...row, ...change, ...(sample !== undefined ? { sample } : {}) };
     });
     if (!found) {
         result.push({
