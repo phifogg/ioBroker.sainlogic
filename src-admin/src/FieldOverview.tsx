@@ -266,9 +266,12 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
             a && b ? a.localeCompare(b, 'en', { numeric: true }) : a ? -1 : b ? 1 : 0,
         );
         const active = rows.filter(row => isActive(row.status)).length;
+        // the source column only helps if fields of several protocols were received
+        const showSource = new Set(rows.map(row => row.field.source)).size > 1;
+        const columns = showSource ? 6 : 5;
 
         return (
-            <Box sx={{ width: '100%' }}>
+            <Box sx={{ width: '100%', minWidth: 0 }}>
                 {this.state.error ? (
                     <Alert severity="error" sx={{ mb: 1 }}>
                         {this.state.error}
@@ -310,16 +313,18 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
                 {!rows.length ? (
                     <Alert severity="info">{t('no_fields')}</Alert>
                 ) : (
-                    <TableContainer>
+                    <TableContainer sx={{ maxWidth: '100%', overflowX: 'auto' }}>
                         <Table size="small">
                             <TableHead>
                                 <TableRow>
-                                    <TableCell sx={{ width: 140 }}>{t('col_status')}</TableCell>
+                                    <TableCell>{t('col_status')}</TableCell>
                                     <TableCell>{t('col_key')}</TableCell>
-                                    <TableCell>{t('col_source')}</TableCell>
+                                    {showSource ? <TableCell>{t('col_source')}</TableCell> : null}
                                     <TableCell>{t('col_target')}</TableCell>
                                     <TableCell align="right">{t('col_value')}</TableCell>
-                                    <TableCell align="right">{t('col_received')}</TableCell>
+                                    <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                                        {t('col_received')}
+                                    </TableCell>
                                 </TableRow>
                             </TableHead>
                             <TableBody>
@@ -327,7 +332,7 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
                                     <React.Fragment key={channel || '_'}>
                                         <TableRow>
                                             <TableCell
-                                                colSpan={6}
+                                                colSpan={columns}
                                                 sx={{ fontWeight: 'bold', backgroundColor: 'action.hover' }}
                                             >
                                                 {channel || t('channel_none')} ({groups.get(channel)!.length})
@@ -340,12 +345,21 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
                                             >
                                                 <TableCell>{this.renderStatus(row.status)}</TableCell>
                                                 <TableCell sx={{ fontFamily: 'monospace' }}>{row.field.key}</TableCell>
-                                                <TableCell>{row.field.source}</TableCell>
+                                                {showSource ? <TableCell>{row.field.source}</TableCell> : null}
                                                 <TableCell sx={{ fontFamily: 'monospace' }}>
-                                                    {row.target ?? '–'}
+                                                    {row.target ? (
+                                                        // the channel is the group header, the full ID is in the tooltip
+                                                        <Tooltip title={`${this.namespace}.${row.target}`}>
+                                                            <span>{row.target.substring(row.channel.length + 1)}</span>
+                                                        </Tooltip>
+                                                    ) : (
+                                                        '–'
+                                                    )}
                                                 </TableCell>
                                                 <TableCell align="right">{this.formatValue(row)}</TableCell>
-                                                <TableCell align="right">{this.formatAge(row)}</TableCell>
+                                                <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
+                                                    {this.formatAge(row)}
+                                                </TableCell>
                                             </TableRow>
                                         ))}
                                     </React.Fragment>

@@ -21,7 +21,7 @@
     "sainlogic_status_customOff_hint": "Невідомий ключ, його настроюване поле вимкнено (вкладка «Настроювані поля»)",
     "sainlogic_status_custom_hint": "Невідомий ключ, записаний як настроюване поле (вкладка «Настроювані поля»)",
     "sainlogic_status_offGroup": "Групу вимкнено",
-    "sainlogic_status_offGroup_hint": "Група каналів штату вище вимкнена",
+    "sainlogic_status_offGroup_hint": "Групу каналів цього стану вимкнено вище",
     "sainlogic_status_offMode": "Немає в таблиці",
     "sainlogic_status_offMode_hint": "Поле не має рядка в таблиці полів, і в режимі поля записуються лише поля, увімкнені в таблиці",
     "sainlogic_status_offTable": "Вимкнено",
