@@ -190,7 +190,8 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
 
     private onSwitch(field: FieldRegistryEntry, enabled: boolean): void {
         const config = this.props.data as FieldConfig;
-        this.props.onChange('field_table', setFieldSwitch(config.field_table, field, enabled));
+        // ConfigGeneric.onChange: in the instance settings, props.onChange expects the whole data object
+        void this.onChange('field_table', setFieldSwitch(config.field_table, field, enabled));
     }
 
     private matches(row: OverviewRow): boolean {
