@@ -24,6 +24,9 @@ export type FieldStatus =
 
 export const CUSTOM_CHANNEL = 'weather.custom';
 
+/** only the listener protocols send keys by name (CUSTOM_FIELD_SOURCES in lib/customfields.js) */
+export const CUSTOM_FIELD_SOURCES = ['wunderground', 'ecowitt'];
+
 // same as CHANNEL_GROUPS in lib/fieldfilter.js
 const CHANNEL_GROUPS: { prefix: string; config: 'fields_current' | 'fields_daily' | 'fields_sensorinfo' }[] = [
     { prefix: 'weather.current.', config: 'fields_current' },
@@ -74,6 +77,11 @@ export class FieldStatusResolver {
             // custom fields must be switched on explicitly; an enabled row wins over a disabled duplicate
             this.customRows.set(id, this.customRows.get(id) === true || row.enabled === true);
         }
+    }
+
+    /** the switch of an unknown key: whether its custom field is switched on */
+    isCustomSwitchedOn(source: string, key: string): boolean {
+        return this.customRows.get(rowKey(source, key)) === true;
     }
 
     /** the switch of a built-in field: its table row, or the field mode if it has none */
@@ -190,6 +198,82 @@ export function notReceivedFields(table: FieldTableRow[] | undefined, fields: Fi
                 .map(target => target.trim())
                 .filter(Boolean),
             sample: null,
+            firstSeen: 0,
+            lastSeen: 0,
+            notReceived: true,
+        });
+    }
+    return result;
+}
+
+/** the row of a custom field, if there is one (the first one, like mergeCustomFields kept it) */
+export function findCustomField(
+    table: CustomFieldRow[] | undefined,
+    source: string,
+    key: string,
+): CustomFieldRow | undefined {
+    return (Array.isArray(table) ? table : []).find(row => row?.source === source && row?.key === key);
+}
+
+/**
+ * Creates or changes the row of an unknown key in `native.custom_fields`. A new row starts with the
+ * suggestion of the adapter (info.fields), like the former button "Load unknown fields".
+ */
+export function setCustomField(
+    table: CustomFieldRow[] | undefined,
+    field: FieldRegistryEntry,
+    change: Partial<Pick<CustomFieldRow, 'enabled' | 'kind' | 'unit'>>,
+): CustomFieldRow[] {
+    const rows = Array.isArray(table) ? table.filter(row => row && typeof row === 'object') : [];
+    const sample = field.sample === null || field.sample === undefined ? undefined : String(field.sample);
+    let found = false;
+    const result = rows.map(row => {
+        if (found || row.source !== field.source || row.key !== field.key) {
+            return row;
+        }
+        found = true;
+        return { ...row, ...change, id: customFieldId(field.key), ...(sample !== undefined ? { sample } : {}) };
+    });
+    if (!found) {
+        result.push({
+            enabled: false,
+            source: field.source,
+            key: field.key,
+            id: customFieldId(field.key),
+            kind: field.suggestion?.kind ?? 'number',
+            unit: field.suggestion?.unit ?? '',
+            sample: sample ?? '',
+            ...change,
+        });
+    }
+    return result.sort(
+        (a, b) => a.source.localeCompare(b.source) || a.key.localeCompare(b.key, 'en', { numeric: true }),
+    );
+}
+
+/** custom fields of keys that are not in `info.fields` (any more), shown like notReceivedFields */
+export function notReceivedCustomFields(
+    table: CustomFieldRow[] | undefined,
+    fields: FieldRegistryEntry[],
+): FieldRegistryEntry[] {
+    const received = new Set(fields.map(field => rowKey(field.source, field.key)));
+    const seen = new Set<string>();
+    const result: FieldRegistryEntry[] = [];
+    for (const row of Array.isArray(table) ? table : []) {
+        if (!CUSTOM_FIELD_SOURCES.includes(row?.source) || typeof row?.key !== 'string' || !row.key) {
+            continue;
+        }
+        const id = rowKey(row.source, row.key);
+        if (received.has(id) || seen.has(id)) {
+            continue;
+        }
+        seen.add(id);
+        result.push({
+            source: row.source,
+            key: row.key,
+            datafield: null,
+            targets: [],
+            sample: row.sample ?? null,
             firstSeen: 0,
             lastSeen: 0,
             notReceived: true,

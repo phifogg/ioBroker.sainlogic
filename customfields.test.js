@@ -10,7 +10,6 @@ const {
     CUSTOM_FIELD_KINDS,
     CUSTOM_NUMBER_UNITS,
     CustomFields,
-    mergeCustomFields,
     sanitizeKey,
     suggestCustomField,
 } = require('./lib/customfields');
@@ -155,68 +154,6 @@ describe('FieldRegistry suggestions', () => {
         const [id, soiltempf] = registry.list();
         expect(soiltempf.suggestion).to.deep.equal({ id: 'weather.custom.soiltempf', kind: 'temperature' });
         expect(id).to.not.have.property('suggestion');
-    });
-});
-
-describe('mergeCustomFields', () => {
-    it('adds unknown listener keys switched off with the suggestion', () => {
-        const rows = mergeCustomFields(
-            [],
-            [
-                field({ key: 'pm25_ch1', sample: '12' }),
-                field({ source: PROT_WU, key: 'soiltempf', sample: '45.3' }),
-                field({ key: 'tempf', datafield: 'outdoortemp', sample: '50' }),
-                field({ key: 'PASSKEY', sample: '***', protocolKey: true }),
-                field({ source: 'gateway', key: 'unknown_gw', sample: '1' }),
-            ],
-        );
-        expect(rows).to.deep.equal([
-            {
-                enabled: false,
-                source: PROT_EW,
-                key: 'pm25_ch1',
-                id: 'weather.custom.pm25_ch1',
-                kind: 'number',
-                unit: 'µg/m³',
-                sample: '12',
-            },
-            {
-                enabled: false,
-                source: PROT_WU,
-                key: 'soiltempf',
-                id: 'weather.custom.soiltempf',
-                kind: 'temperature',
-                unit: '',
-                sample: '45.3',
-            },
-        ]);
-    });
-
-    it('keeps switch, kind and unit of existing rows and removes keys the adapter knows by now', () => {
-        const table = [
-            {
-                enabled: true,
-                source: PROT_EW,
-                key: 'pm25_ch1',
-                id: 'manipulated',
-                kind: 'text',
-                unit: 'x',
-                sample: '1',
-            },
-            { enabled: true, source: PROT_EW, key: 'newbuiltin', kind: 'number', unit: '', sample: '1' },
-            { enabled: true, source: PROT_EW, key: 'gone', kind: 'nonsense', unit: '', sample: '7' },
-            { enabled: true, source: 'gateway', key: 'x' },
-            null,
-        ];
-        const rows = mergeCustomFields(table, [
-            field({ key: 'pm25_ch1', sample: '13' }),
-            field({ key: 'newbuiltin', datafield: 'co2', sample: '400' }),
-        ]);
-        expect(rows.map(r => [r.key, r.enabled, r.id, r.kind, r.unit, r.sample])).to.deep.equal([
-            // not received any more (e.g. registry cleared): kept, invalid kind replaced by the suggestion
-            ['gone', true, 'weather.custom.gone', 'number', '', '7'],
-            ['pm25_ch1', true, 'weather.custom.pm25_ch1', 'text', 'x', '13'],
-        ]);
     });
 });
 
@@ -368,21 +305,6 @@ describe('Sainlogic with custom fields', () => {
         ]);
     });
 
-    it('answers loadCustomFields with the merged table', async () => {
-        const adapter = createSainlogicInstance({ custom_fields: [] });
-        adapter.fieldRegistry.record(PROT_EW, 'pm25_ch1', { sample: '12' });
-        await adapter.onMessage({
-            command: 'loadCustomFields',
-            message: { table: [{ enabled: true, source: PROT_EW, key: 'model', kind: 'text', sample: 'x' }] },
-            from: 'system.adapter.admin.0',
-            callback: { id: 1 },
-        });
-        const rows = adapter.sendTo.firstCall.args[2].native.custom_fields;
-        expect(rows.map(r => [r.key, r.enabled, r.kind])).to.deep.equal([
-            ['model', true, 'text'],
-            ['pm25_ch1', false, 'number'],
-        ]);
-    });
 });
 
 describe('Cleanup of custom fields', () => {
@@ -428,26 +350,21 @@ describe('Cleanup of custom fields', () => {
 describe('Custom fields admin config', () => {
     const jsonConfig = require('./admin/jsonConfig.json');
     const ioPackage = require('./io-package.json');
-    const items = jsonConfig.items.customFields.items;
+    const items = jsonConfig.items.fields.items;
+    // custom fields are edited in the field overview (src-admin/), which gets kinds and units by its schema
+    const overview = items.fieldOverview.custom;
 
     it('offers exactly the kinds of the adapter with their labels', () => {
-        const kindColumn = items.custom_fields.items.find(column => column.attr === 'kind');
-        expect(kindColumn?.options).to.deep.equal(
+        expect(overview.kinds).to.deep.equal(
             Object.entries(CUSTOM_FIELD_KINDS).map(([value, kind]) => ({ label: kind.label, value })),
         );
         expect(ioPackage.native.custom_fields).to.deep.equal([]);
+        expect(jsonConfig.items).to.not.have.property('customFields');
     });
 
-    it('offers the fixed units of the built-in fields, free text allowed, only for the kind number', () => {
-        const unitColumn = items.custom_fields.items.find(column => column.attr === 'unit');
-        expect(unitColumn).to.include({ type: 'autocomplete', freeSolo: true });
-        expect(unitColumn?.options).to.deep.equal([...CUSTOM_NUMBER_UNITS]);
+    it('offers the fixed units of the built-in fields', () => {
+        expect(overview.units).to.deep.equal([...CUSTOM_NUMBER_UNITS]);
         expect(CUSTOM_NUMBER_UNITS).to.include.members(['µg/m³', 'ppm', '%', 'V']);
-        const disabled = (/** @type {object} */ data) => new Function('data', `return ${unitColumn?.disabled}`)(data);
-        expect(disabled({ kind: 'number' })).to.equal(false);
-        expect(disabled({ kind: 'temperature' })).to.equal(true);
-        const widths = items.custom_fields.items.map(column => parseInt(column.width, 10));
-        expect(widths.reduce((sum, width) => sum + width, 0)).to.equal(100);
     });
 
     it('uses the same spelling for particulate matter as the suggestions', () => {
@@ -462,14 +379,5 @@ describe('Custom fields admin config', () => {
         const match = /\/issues\/new\?template=([\w.-]+)$/.exec(items.reportField.href);
         expect(match, items.reportField.href).to.not.equal(null);
         expect(fs.existsSync(`./.github/ISSUE_TEMPLATE/${match?.[1]}`)).to.equal(true);
-    });
-
-    it('sends the current table with the load button', () => {
-        const table = [{ enabled: true, source: PROT_EW, key: 'a"b' }];
-        const evaluate = (/** @type {object} */ data) =>
-            JSON.parse(new Function('data', `return \`${items.loadCustomFields.jsonData}\``)(data));
-        expect(evaluate({ custom_fields: table })).to.deep.equal({ table });
-        expect(evaluate({})).to.deep.equal({ table: [] });
-        expect(items.loadCustomFields).to.include({ command: 'loadCustomFields', useNative: true });
     });
 });
