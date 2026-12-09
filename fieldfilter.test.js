@@ -345,7 +345,8 @@ describe('Field settings admin config', () => {
 
     it('has a native default for every field setting', () => {
         for (const [attr, item] of Object.entries(fieldItems)) {
-            if (['header', 'staticText', 'staticLink', 'sendTo'].includes(item.type)) {
+            // custom: the field overview only reads, it stores nothing in native
+            if (['header', 'staticText', 'staticLink', 'sendTo', 'custom'].includes(item.type)) {
                 continue;
             }
             expect(ioPackage.native, attr).to.have.property(attr);

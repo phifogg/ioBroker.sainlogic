@@ -378,6 +378,26 @@
                     "lg": 12,
                     "xl": 12
                 },
+                "overviewHeader": {
+                    "newLine": true,
+                    "type": "header",
+                    "text": "Received fields",
+                    "size": 5
+                },
+                "fieldOverview": {
+                    "newLine": true,
+                    "type": "custom",
+                    "url": "custom/customComponents.js",
+                    "name": "ConfigCustomSainlogicSet/Components/FieldOverview",
+                    "i18n": true,
+                    "guiApi": 2,
+                    "bundlerType": "module",
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 12,
+                    "lg": 12,
+                    "xl": 12
+                },
                 "tableHeader": {
                     "newLine": true,
                     "type": "header",

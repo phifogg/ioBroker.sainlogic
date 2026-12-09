@@ -19,3 +19,8 @@ admin/i18n/*/flat.txt
 #ignore .commitinfo created by ioBroker release script
 .commitinfo
 .claude/settings.local.json
+
+# React components of the admin: sources in src-admin/, the build result in admin/custom/ is committed
+src-admin/node_modules
+src-admin/build
+src-admin/.__mf__temp

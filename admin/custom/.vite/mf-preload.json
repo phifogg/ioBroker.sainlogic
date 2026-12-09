@@ -1,0 +1,20 @@
+{
+  "hostInit": [
+    "assets/Components-CqlfNaXK.js",
+    "assets/hostInit-DImALFpN.js",
+    "assets/index-P2Xu9kJm.js",
+    "customComponents.js",
+    "assets/_virtual_mf-localSharedImportMap___mfe_internal__ConfigCustomSainlogicSet__mf_owner__1-DrItGdSn.js",
+    "assets/_virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_emotion_mf_1_react__loadShare__.js-DyRpKU5E.js",
+    "assets/_virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_iobroker_mf_1_gui_mf_2_components__loadShare__.js-B8npAQPY.js",
+    "assets/_virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare__shared-Bk0ItLei.js",
+    "assets/helpers-B3CfBgb-.js",
+    "assets/vite-preload-helper-nldAWQd6.js",
+    "assets/dist-u8TVnYqB.js",
+    "assets/rolldown-runtime-9C0vUP4u.js",
+    "assets/_virtual_mf___mfe_internal__ConfigCustomSainlogicSet__mf_owner__119221388208000__loadShare___mf_0_emotion_mf_1_styled__loadShare__.js-BROtgAdR.js",
+    "assets/utils-DWTXoa-g.js"
+  ],
+  "remoteEntries": [],
+  "remoteManifests": []
+}

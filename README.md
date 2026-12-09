@@ -153,6 +153,10 @@ Station does not answer to scheduler commands, so only listener mode is supporte
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- Tab 'Fields': new overview of all received fields with status, target state and live value, grouped by channel, with search and filter; the status follows the settings of the tab before saving
+- Requires admin 8 or newer (the overview is a React component)
+
 ### 2.0.1 (2026-12-09)
 - Tab 'Cleanup': the buttons 'Select all' and 'Deselect all' take the full width on very small screens (repochecker W5508)
 

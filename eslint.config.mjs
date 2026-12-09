@@ -14,7 +14,10 @@ export default [
             '*.config.mjs',
             'build',
             'dist',
-            'admin/build', 
+            'admin/build',
+            // React components: built by vite (src-admin/), output committed in admin/custom/
+            'admin/custom/',
+            'src-admin/',
             'admin/admin.d.ts',
             'admin/blockly.js',
             '**/adapter-config.d.ts',
