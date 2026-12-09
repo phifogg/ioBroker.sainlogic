@@ -14,7 +14,7 @@ const Listener = require('./lib/listener');
 const Scheduler = require('./lib/scheduler');
 const FieldRegistry = require('./lib/fieldregistry');
 const { FieldFilter, FIELD_MODE_TABLE } = require('./lib/fieldfilter');
-const { CustomFields, mergeCustomFields } = require('./lib/customfields');
+const { CustomFields } = require('./lib/customfields');
 const { findObsoleteStates, normalizeCleanupDays, setSelection } = require('./lib/cleanup');
 const { instanceObjects } = require('./io-package.json');
 
@@ -452,17 +452,6 @@ class Sainlogic extends utils.Adapter {
             case 'getFields':
                 // every raw key received so far, with mapping, target states and last value
                 response = { fields: this.fieldRegistry.list() };
-                break;
-            case 'loadCustomFields':
-                // "Load unknown fields" button: the admin sends the current (maybe unsaved) table
-                response = {
-                    native: {
-                        custom_fields: mergeCustomFields(
-                            data.table ?? this.config.custom_fields,
-                            this.fieldRegistry.list(),
-                        ),
-                    },
-                };
                 break;
             case 'findObsoleteStates':
                 // "Find obsolete states" button

@@ -28,13 +28,23 @@ export interface FieldTableRow {
     targets?: string;
 }
 
+/** row of `native.custom_fields`, see CustomFieldRow in lib/customfields.js */
 export interface CustomFieldRow {
     enabled?: boolean;
     source: string;
     key: string;
     kind?: string;
     unit?: string;
+    /** target state, always weather.custom.<sanitized key> */
     id?: string;
+    /** value received when the row was created */
+    sample?: string;
+}
+
+/** kinds and units of custom fields, passed by the schema of the component (admin/jsonConfig.json) */
+export interface CustomFieldOptions {
+    kinds: { value: string; label: string }[];
+    units: string[];
 }
 
 /** the part of the adapter config (native) the field overview reads */

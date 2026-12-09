@@ -2,10 +2,18 @@ import React from 'react';
 
 import {
     Alert,
+    Autocomplete,
     Box,
+    Button,
     Chip,
+    Dialog,
+    DialogActions,
+    DialogContent,
+    DialogTitle,
+    IconButton,
     InputAdornment,
     LinearProgress,
+    MenuItem,
     Switch,
     Table,
     TableBody,
@@ -19,20 +27,25 @@ import {
     Tooltip,
     Typography,
 } from '@mui/material';
-import { Search } from '@mui/icons-material';
+import { Edit, Search } from '@mui/icons-material';
 import { I18n } from '@iobroker/gui-components';
 import { ConfigGeneric, type ConfigGenericProps, type ConfigGenericState } from '@iobroker/json-config';
 
 import {
     channelOf,
+    CUSTOM_FIELD_SOURCES,
+    customFieldId,
     FieldStatusResolver,
+    findCustomField,
     isActive,
+    notReceivedCustomFields,
     notReceivedFields,
+    setCustomField,
     setFieldSwitch,
     type FieldStatus,
 } from './fieldStatus';
 import { registerTranslations } from './i18n';
-import type { FieldConfig, FieldRegistryEntry } from './types';
+import type { CustomFieldOptions, FieldConfig, FieldRegistryEntry } from './types';
 
 type StatusFilter = 'all' | 'active' | 'off' | 'unknown';
 
@@ -44,13 +57,17 @@ interface FieldOverviewState extends ConfigGenericState {
     search: string;
     statusFilter: StatusFilter;
     now: number;
+    /** custom field being edited in the dialog */
+    editing: { field: FieldRegistryEntry; kind: string; unit: string } | null;
 }
 
 interface OverviewRow {
     field: FieldRegistryEntry;
     status: FieldStatus;
-    /** switch of a built-in field, `null` for unknown keys */
+    /** switch of a built-in field or of the custom field of an unknown key, `null` if there is none */
     switchedOn: boolean | null;
+    /** unknown key of a listener protocol: can be stored as a custom field */
+    customizable: boolean;
     target: string | null;
     channel: string;
 }
@@ -89,6 +106,7 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
             search: '',
             statusFilter: 'all',
             now: Date.now(),
+            editing: null,
         };
     }
 
@@ -169,6 +187,10 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
             for (const target of field.targets ?? []) {
                 ids.add(`${ns}.${target}`);
             }
+            if (!field.datafield && !field.protocolKey && CUSTOM_FIELD_SOURCES.includes(field.source)) {
+                // the state of a custom field that is switched on before saving
+                ids.add(`${ns}.${customFieldId(field.key)}`);
+            }
         }
         const fresh = [...ids].filter(id => !this.subscribed.includes(id));
         if (fresh.length) {
@@ -180,18 +202,158 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
     private buildRows(): OverviewRow[] {
         const config = this.props.data as FieldConfig;
         const resolver = new FieldStatusResolver(config);
-        const received = (this.state.fields ?? []).filter(field => !field.protocolKey);
-        return [...received, ...notReceivedFields(config.field_table, this.state.fields ?? [])].map(field => {
+        const all = this.state.fields ?? [];
+        const notReceived = notReceivedFields(config.field_table, all);
+        const shown = [...all, ...notReceived];
+        const fields = [
+            ...all.filter(field => !field.protocolKey),
+            ...notReceived,
+            ...notReceivedCustomFields(config.custom_fields, shown),
+        ];
+        return fields.map(field => {
             const { status, target } = resolver.resolve(field);
-            const switchedOn = field.datafield ? resolver.isSwitchedOn(field.source, field.key) : null;
-            return { field, status, switchedOn, target, channel: channelOf(target) };
+            const customizable = !field.datafield && CUSTOM_FIELD_SOURCES.includes(field.source);
+            let switchedOn: boolean | null = null;
+            if (field.datafield) {
+                switchedOn = resolver.isSwitchedOn(field.source, field.key);
+            } else if (customizable) {
+                switchedOn = resolver.isCustomSwitchedOn(field.source, field.key);
+            }
+            return { field, status, switchedOn, customizable, target, channel: channelOf(target) };
         });
     }
 
-    private onSwitch(field: FieldRegistryEntry, enabled: boolean): void {
+    private onSwitch(row: OverviewRow, enabled: boolean): void {
         const config = this.props.data as FieldConfig;
         // ConfigGeneric.onChange: in the instance settings, props.onChange expects the whole data object
-        void this.onChange('field_table', setFieldSwitch(config.field_table, field, enabled));
+        if (row.customizable) {
+            void this.onChange('custom_fields', setCustomField(config.custom_fields, row.field, { enabled }));
+        } else {
+            void this.onChange('field_table', setFieldSwitch(config.field_table, row.field, enabled));
+        }
+    }
+
+    private get customOptions(): CustomFieldOptions {
+        // jsonConfig: properties of a custom component belong in `custom`
+        const schema = ((this.props.schema as { custom?: Partial<CustomFieldOptions> }).custom ?? {}) as Partial<CustomFieldOptions>;
+        return {
+            kinds: Array.isArray(schema.kinds) ? schema.kinds : [],
+            units: Array.isArray(schema.units) ? schema.units : [],
+        };
+    }
+
+    private kindLabel(kind: string | undefined): string {
+        const option = this.customOptions.kinds.find(k => k.value === kind);
+        return option ? I18n.t(option.label) : (kind ?? '');
+    }
+
+    private openEditor(field: FieldRegistryEntry): void {
+        const row = findCustomField((this.props.data as FieldConfig).custom_fields, field.source, field.key);
+        this.setState({
+            editing: {
+                field,
+                kind: row?.kind ?? field.suggestion?.kind ?? 'number',
+                unit: row?.unit ?? field.suggestion?.unit ?? '',
+            },
+        });
+    }
+
+    private saveEditor(): void {
+        const editing = this.state.editing;
+        if (!editing) {
+            return;
+        }
+        const config = this.props.data as FieldConfig;
+        const unit = editing.kind === 'number' ? editing.unit.trim() : '';
+        void this.onChange(
+            'custom_fields',
+            setCustomField(config.custom_fields, editing.field, { kind: editing.kind, unit }),
+        );
+        this.setState({ editing: null });
+    }
+
+    private renderEditor(): React.JSX.Element | null {
+        const editing = this.state.editing;
+        if (!editing) {
+            return null;
+        }
+        const { kinds, units } = this.customOptions;
+        const sample = editing.field.sample;
+        return (
+            <Dialog
+                open
+                maxWidth="xs"
+                fullWidth
+                onClose={() => this.setState({ editing: null })}
+            >
+                <DialogTitle>{t('edit_title', editing.field.key)}</DialogTitle>
+                <DialogContent>
+                    <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, pt: 1 }}>
+                        <TextField
+                            select
+                            variant="standard"
+                            label={t('kind')}
+                            value={editing.kind}
+                            onChange={e => this.setState({ editing: { ...editing, kind: e.target.value } })}
+                            helperText={editing.kind === 'number' || editing.kind === 'text' ? '' : t('kind_hint')}
+                        >
+                            {kinds.map(kind => (
+                                <MenuItem
+                                    key={kind.value}
+                                    value={kind.value}
+                                >
+                                    {I18n.t(kind.label)}
+                                </MenuItem>
+                            ))}
+                        </TextField>
+                        {editing.kind === 'number' ? (
+                            <Autocomplete
+                                freeSolo
+                                options={units}
+                                value={editing.unit}
+                                onInputChange={(_e, value) => this.setState({ editing: { ...editing, unit: value } })}
+                                renderInput={params => (
+                                    <TextField
+                                        {...params}
+                                        variant="standard"
+                                        label={t('unit')}
+                                    />
+                                )}
+                            />
+                        ) : null}
+                        <Typography variant="body2">
+                            {t('col_target')}:{' '}
+                            <Box
+                                component="span"
+                                sx={{ fontFamily: 'monospace' }}
+                            >
+                                {customFieldId(editing.field.key)}
+                            </Box>
+                        </Typography>
+                        {sample !== null && sample !== undefined && sample !== '' ? (
+                            <Typography variant="body2">
+                                {t('example')}: {String(sample)}
+                            </Typography>
+                        ) : null}
+                    </Box>
+                </DialogContent>
+                <DialogActions>
+                    <Button
+                        variant="contained"
+                        onClick={() => this.saveEditor()}
+                    >
+                        {t('ok')}
+                    </Button>
+                    <Button
+                        variant="outlined"
+                        color="inherit"
+                        onClick={() => this.setState({ editing: null })}
+                    >
+                        {t('cancel')}
+                    </Button>
+                </DialogActions>
+            </Dialog>
+        );
     }
 
     private matches(row: OverviewRow): boolean {
@@ -255,6 +417,56 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
             return format.format(Math.round(seconds / 3600), 'hour');
         }
         return format.format(Math.round(seconds / 86400), 'day');
+    }
+
+    private renderTarget(row: OverviewRow): React.JSX.Element {
+        const target = row.target ? (
+            // the channel is the group header, the full ID is in the tooltip
+            <Tooltip title={`${this.namespace}.${row.target}`}>
+                <Box
+                    component="span"
+                    sx={{ fontFamily: 'monospace' }}
+                >
+                    {row.target.substring(row.channel.length + 1)}
+                </Box>
+            </Tooltip>
+        ) : (
+            <span>–</span>
+        );
+        if (!row.customizable) {
+            return target;
+        }
+        const custom = findCustomField((this.props.data as FieldConfig).custom_fields, row.field.source, row.field.key);
+        const kind = custom ? this.kindLabel(custom.kind) : '';
+        const unit = custom?.kind === 'number' && custom.unit ? ` (${custom.unit})` : '';
+        return (
+            <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
+                <Box>
+                    {target}
+                    {custom ? (
+                        <Typography
+                            variant="caption"
+                            component="div"
+                            sx={{ opacity: 0.7 }}
+                        >
+                            {kind}
+                            {unit}
+                        </Typography>
+                    ) : null}
+                </Box>
+                <Tooltip title={t('edit')}>
+                    <span>
+                        <IconButton
+                            size="small"
+                            disabled={!!this.props.disabled}
+                            onClick={() => this.openEditor(row.field)}
+                        >
+                            <Edit fontSize="small" />
+                        </IconButton>
+                    </span>
+                </Tooltip>
+            </Box>
+        );
     }
 
     private renderStatus(status: FieldStatus): React.JSX.Element {
@@ -372,7 +584,7 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
                                                             size="small"
                                                             checked={row.switchedOn}
                                                             disabled={!!this.props.disabled}
-                                                            onChange={(_e, checked) => this.onSwitch(row.field, checked)}
+                                                            onChange={(_e, checked) => this.onSwitch(row, checked)}
                                                             slotProps={{ input: { 'aria-label': row.field.key } }}
                                                         />
                                                     )}
@@ -380,16 +592,7 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
                                                 <TableCell>{this.renderStatus(row.status)}</TableCell>
                                                 <TableCell sx={{ fontFamily: 'monospace' }}>{row.field.key}</TableCell>
                                                 {showSource ? <TableCell>{row.field.source}</TableCell> : null}
-                                                <TableCell sx={{ fontFamily: 'monospace' }}>
-                                                    {row.target ? (
-                                                        // the channel is the group header, the full ID is in the tooltip
-                                                        <Tooltip title={`${this.namespace}.${row.target}`}>
-                                                            <span>{row.target.substring(row.channel.length + 1)}</span>
-                                                        </Tooltip>
-                                                    ) : (
-                                                        '–'
-                                                    )}
-                                                </TableCell>
+                                                <TableCell>{this.renderTarget(row)}</TableCell>
                                                 <TableCell align="right">{this.formatValue(row)}</TableCell>
                                                 <TableCell align="right" sx={{ whiteSpace: 'nowrap' }}>
                                                     {this.formatAge(row)}
@@ -405,6 +608,7 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
                 <Typography variant="caption" sx={{ display: 'block', mt: 1, opacity: 0.7 }}>
                     {t('hint')}
                 </Typography>
+                {this.renderEditor()}
             </Box>
         );
     }
