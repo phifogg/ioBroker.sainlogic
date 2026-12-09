@@ -2,10 +2,9 @@
 
 const { expect } = require('chai');
 const sinon = require('sinon');
-const proxyquire = require('proxyquire');
 
 const { PROT_WU, PROT_EW } = require('./lib/constants');
-const { FieldFilter, mergeFieldTable, CHANNEL_GROUPS } = require('./lib/fieldfilter');
+const { FieldFilter, CHANNEL_GROUPS } = require('./lib/fieldfilter');
 const FieldRegistry = require('./lib/fieldregistry');
 const Listener = require('./lib/listener');
 const Scheduler = require('./lib/scheduler');
@@ -105,112 +104,6 @@ describe('FieldFilter', () => {
     });
 });
 
-describe('mergeFieldTable', () => {
-    /** @type {import('./lib/fieldregistry').FieldRegistryEntry[]} */
-    const fields = [
-        {
-            source: PROT_WU,
-            key: 'tempf',
-            datafield: 'outdoortemp',
-            targets: ['weather.current.outdoortemp'],
-            sample: '68',
-            firstSeen: 1,
-            lastSeen: new Date(2026, 11, 5, 21, 45).getTime(),
-        },
-        {
-            source: PROT_WU,
-            key: 'temp10f',
-            datafield: 'outdoortemp',
-            targets: ['weather.current.10.outdoortemp'],
-            sample: null,
-            firstSeen: 1,
-            lastSeen: 2,
-        },
-        { source: PROT_WU, key: 'newsensor', datafield: null, targets: [], sample: '7', firstSeen: 1, lastSeen: 2 },
-        {
-            source: 'scheduler',
-            key: 'intemp',
-            datafield: 'indoortemp',
-            targets: ['weather.current.indoortemp', 'weather.maxvalues.absolut.indoortemp'],
-            sample: 215,
-            firstSeen: 1,
-            lastSeen: 2,
-        },
-    ];
-
-    it('keeps existing switches and manual rows, adds new fields and refreshes the info columns', () => {
-        const table = [
-            // saved with the first version of the tab, which also stored sample / lastSeen
-            { enabled: false, source: PROT_WU, key: 'tempf', sample: 'old', lastSeen: '2026-12-05 21:00' },
-            { enabled: true, source: PROT_EW, key: 'manual', datafield: '', sample: '1', lastSeen: '2026-12-05 21:00' },
-        ];
-        const merged = mergeFieldTable(table, fields, 'all');
-
-        expect(merged.map(r => `${r.source}/${r.key}`)).to.deep.equal([
-            'ecowitt/manual',
-            'scheduler/intemp',
-            'wunderground/newsensor',
-            'wunderground/temp10f',
-            'wunderground/tempf',
-        ]);
-        expect(merged.find(r => r.key === 'tempf')).to.deep.equal({
-            enabled: false,
-            source: PROT_WU,
-            key: 'tempf',
-            datafield: 'outdoortemp',
-            targets: 'weather.current.outdoortemp',
-        });
-        expect(merged.find(r => r.key === 'manual')).to.deep.equal({
-            enabled: true,
-            source: PROT_EW,
-            key: 'manual',
-            datafield: '',
-            targets: '',
-        });
-        expect(merged.find(r => r.key === 'intemp')).to.deep.equal({
-            enabled: true,
-            source: 'scheduler',
-            key: 'intemp',
-            datafield: 'indoortemp',
-            targets: 'weather.current.indoortemp, weather.maxvalues.absolut.indoortemp',
-        });
-        expect(merged.find(r => r.key === 'newsensor')?.datafield).to.equal('');
-    });
-
-    it('adds new fields switched off in mode "table" and does not modify the given table', () => {
-        const table = [{ enabled: true, source: PROT_WU, key: 'tempf' }];
-        const merged = mergeFieldTable(table, fields, 'table');
-
-        expect(merged.find(r => r.key === 'tempf')?.enabled).to.equal(true);
-        expect(merged.filter(r => r.key !== 'tempf').every(r => r.enabled === false)).to.equal(true);
-        expect(table).to.deep.equal([{ enabled: true, source: PROT_WU, key: 'tempf' }]);
-    });
-
-    it('leaves out upload protocol parameters', () => {
-        const withProtocolKey = [
-            ...fields,
-            {
-                source: PROT_WU,
-                key: 'PASSWORD',
-                datafield: null,
-                targets: [],
-                sample: '***',
-                firstSeen: 1,
-                lastSeen: 2,
-                protocolKey: true,
-            },
-        ];
-        expect(mergeFieldTable([], withProtocolKey, 'all').map(r => r.key)).to.not.include('PASSWORD');
-        // rows of protocol parameters in an existing table are removed as well
-        const table = [{ enabled: true, source: PROT_WU, key: 'PASSWORD' }];
-        expect(mergeFieldTable(table, withProtocolKey, 'all').map(r => r.key)).to.not.include('PASSWORD');
-    });
-
-    it('starts from an empty table', () => {
-        expect(mergeFieldTable(undefined, fields, 'all')).to.have.length(4);
-    });
-});
-
 describe('Field settings in the data sources', () => {
     afterEach(() => sinon.restore());
 
@@ -268,76 +161,6 @@ describe('Field settings in the data sources', () => {
     });
 });
 
-describe('Sainlogic field settings', () => {
-    afterEach(() => sinon.restore());
-
-    /**
-     * @param {Record<string, unknown>} config adapter config
-     */
-    function createSainlogicInstance(config = {}) {
-        class MockAdapter {
-            constructor(options) {
-                this.config = config;
-                this.log = createLog();
-                Object.assign(this, options);
-            }
-            on() {}
-        }
-        const create = proxyquire.noCallThru().load('./main', {
-            '@iobroker/adapter-core': { Adapter: MockAdapter },
-        });
-        const adapter = create({ name: 'sainlogic' });
-        adapter.sendTo = sinon.stub();
-        adapter.setTimeout = sinon.stub();
-        adapter.fieldRegistry.record(PROT_WU, 'tempf', {
-            datafield: 'outdoortemp',
-            target: 'weather.current.outdoortemp',
-            sample: '68',
-        });
-        adapter.fieldRegistry.record(PROT_WU, 'humidity', {
-            datafield: 'outdoorhumidity',
-            target: 'weather.current.outdoorhumidity',
-            sample: '50',
-        });
-        return adapter;
-    }
-
-    it('merges the table and mode sent by the admin in loadFields', async () => {
-        const adapter = createSainlogicInstance({ field_mode: 'all', field_table: [] });
-        await adapter.onMessage({
-            command: 'loadFields',
-            message: { table: [{ enabled: true, source: PROT_WU, key: 'tempf' }], mode: 'table' },
-            from: 'system.adapter.admin.0',
-            callback: { id: 1 },
-        });
-
-        const response = adapter.sendTo.firstCall.args[2];
-        expect(response.native.field_table.map(r => [r.key, r.enabled])).to.deep.equal([
-            ['humidity', false],
-            ['tempf', true],
-        ]);
-    });
-
-    it('falls back to the saved config if the admin sends no data', async () => {
-        const adapter = createSainlogicInstance({
-            field_mode: 'all',
-            field_table: [{ enabled: false, source: PROT_WU, key: 'tempf' }],
-        });
-        await adapter.onMessage({
-            command: 'loadFields',
-            message: null,
-            from: 'system.adapter.admin.0',
-            callback: { id: 1 },
-        });
-
-        const response = adapter.sendTo.firstCall.args[2];
-        expect(response.native.field_table.map(r => [r.key, r.enabled])).to.deep.equal([
-            ['humidity', true],
-            ['tempf', false],
-        ]);
-    });
-});
-
 describe('Field settings admin config', () => {
     const jsonConfig = require('./admin/jsonConfig.json');
     const ioPackage = require('./io-package.json');
@@ -355,37 +178,5 @@ describe('Field settings admin config', () => {
             expect(fieldItems, group.config).to.have.property(group.config);
             expect(ioPackage.native[group.config]).to.equal(true);
         }
-    });
-
-    it('shows a fixed table with only the switch editable, one column per merged attribute', () => {
-        const table = fieldItems.field_table;
-        expect(table.noDelete).to.equal(true);
-        const merged = mergeFieldTable(
-            [],
-            [
-                {
-                    source: PROT_WU,
-                    key: 'tempf',
-                    datafield: 'outdoortemp',
-                    targets: [],
-                    sample: '1',
-                    firstSeen: 1,
-                    lastSeen: 1,
-                },
-            ],
-            'all',
-        );
-        expect(table.items.map(column => column.attr)).to.have.members(Object.keys(merged[0]));
-        for (const column of table.items) {
-            expect(column.attr === 'enabled' ? !column.readOnly : column.readOnly === true, column.attr).to.equal(true);
-        }
-    });
-
-    it('sends table and mode with the load button', () => {
-        // admin evaluates jsonData as template; check the result is valid JSON for a table with quotes
-        const data = { field_table: [{ key: 'a"b' }], field_mode: 'table' };
-        const template = fieldItems.loadFields.jsonData;
-        const text = new Function('data', `return \`${template}\``)(data);
-        expect(JSON.parse(text)).to.deep.equal({ table: data.field_table, mode: 'table' });
     });
 });

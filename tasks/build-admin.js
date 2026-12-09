@@ -5,6 +5,7 @@
 // Run `npm ci` in src-admin/ once before (`npm run build:admin -- --install` does it).
 
 const { execSync } = require('node:child_process');
+const crypto = require('node:crypto');
 const fs = require('node:fs');
 const path = require('node:path');
 
@@ -12,6 +13,7 @@ const root = path.join(__dirname, '..');
 const src = path.join(root, 'src-admin');
 const build = path.join(src, 'build');
 const target = path.join(root, 'admin', 'custom');
+const ENTRY = 'customComponents.js';
 
 if (process.argv.includes('--install')) {
     execSync('npm ci', { cwd: src, stdio: 'inherit' });
@@ -26,6 +28,20 @@ fs.cpSync(build, target, {
     // index.html only serves the vite dev server
     filter: file => path.relative(build, file) !== 'index.html',
 });
-fs.cpSync(path.join(src, 'src', 'i18n'), path.join(target, 'i18n'), { recursive: true });
 
-console.log(`Admin components copied to ${path.relative(root, target)}/`);
+// Browsers kept customComponents.js of the previous version in their cache: the URL in jsonConfig.json
+// carries a hash of the file, so it changes with every build that changes the components.
+const hash = crypto
+    .createHash('sha256')
+    // same line endings on every OS (git for Windows checks out with CRLF), see admincomponents.test.js
+    .update(fs.readFileSync(path.join(target, ENTRY), 'utf8').replace(/\r\n/g, '\n'))
+    .digest('hex')
+    .slice(0, 10);
+const configFile = path.join(root, 'admin', 'jsonConfig.json');
+const config = fs.readFileSync(configFile, 'utf8');
+const updated = config.replace(/"custom\/customComponents\.js(\?v=[0-9a-f]*)?"/g, `"custom/${ENTRY}?v=${hash}"`);
+if (updated !== config) {
+    fs.writeFileSync(configFile, updated);
+}
+
+console.log(`Admin components copied to ${path.relative(root, target)}/, version ${hash}`);
