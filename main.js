@@ -13,7 +13,7 @@ const utils = require('@iobroker/adapter-core');
 const Listener = require('./lib/listener');
 const Scheduler = require('./lib/scheduler');
 const FieldRegistry = require('./lib/fieldregistry');
-const { FieldFilter, mergeFieldTable, FIELD_MODE_TABLE } = require('./lib/fieldfilter');
+const { FieldFilter, FIELD_MODE_TABLE } = require('./lib/fieldfilter');
 const { CustomFields, mergeCustomFields } = require('./lib/customfields');
 const { findObsoleteStates, normalizeCleanupDays, setSelection } = require('./lib/cleanup');
 const { instanceObjects } = require('./io-package.json');
@@ -453,13 +453,6 @@ class Sainlogic extends utils.Adapter {
                 // every raw key received so far, with mapping, target states and last value
                 response = { fields: this.fieldRegistry.list() };
                 break;
-            case 'loadFields': {
-                // "Load fields from station" button: the admin sends the current (maybe unsaved) table and mode
-                const table = Array.isArray(data.table) ? data.table : this.config.field_table;
-                const mode = typeof data.mode === 'string' ? data.mode : this.config.field_mode;
-                response = { native: { field_table: mergeFieldTable(table, this.fieldRegistry.list(), mode) } };
-                break;
-            }
             case 'loadCustomFields':
                 // "Load unknown fields" button: the admin sends the current (maybe unsaved) table
                 response = {

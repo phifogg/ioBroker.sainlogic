@@ -76,6 +76,11 @@ export class FieldStatusResolver {
         }
     }
 
+    /** the switch of a built-in field: its table row, or the field mode if it has none */
+    isSwitchedOn(source: string, key: string): boolean {
+        return this.rows.get(rowKey(source, key)) ?? !this.tableMode;
+    }
+
     /** status of one target state of a built-in field */
     private targetStatus(source: string, key: string, target: string): FieldStatus {
         if (this.disabledPrefixes.some(prefix => `${target}.`.startsWith(prefix))) {
@@ -124,4 +129,71 @@ export function channelOf(target: string | null): string {
     }
     const pos = target.lastIndexOf('.');
     return pos > 0 ? target.substring(0, pos) : '';
+}
+
+/**
+ * Sets the switch of a built-in field in `native.field_table`. Other rows stay as they are; a new row
+ * also gets the informational columns (datapoint, target states) like the former "Load received fields".
+ */
+export function setFieldSwitch(
+    table: FieldTableRow[] | undefined,
+    field: FieldRegistryEntry,
+    enabled: boolean,
+): FieldTableRow[] {
+    const rows = Array.isArray(table) ? table.filter(row => row && typeof row === 'object') : [];
+    let found = false;
+    const result = rows.map(row => {
+        if (row.source === field.source && row.key === field.key) {
+            found = true;
+            return { ...row, enabled };
+        }
+        return row;
+    });
+    if (!found) {
+        result.push({
+            enabled,
+            source: field.source,
+            key: field.key,
+            datafield: field.datafield ?? '',
+            targets: field.targets.join(', '),
+        });
+    }
+    return result.sort(
+        (a, b) => a.source.localeCompare(b.source) || a.key.localeCompare(b.key, 'en', { numeric: true }),
+    );
+}
+
+/**
+ * Fields with a row in `native.field_table` that are not in `info.fields` (any more), e.g. a sensor that
+ * was removed: shown in the overview so their switch is not hidden.
+ */
+export function notReceivedFields(table: FieldTableRow[] | undefined, fields: FieldRegistryEntry[]): FieldRegistryEntry[] {
+    const received = new Set(fields.map(field => rowKey(field.source, field.key)));
+    const seen = new Set<string>();
+    const result: FieldRegistryEntry[] = [];
+    for (const row of Array.isArray(table) ? table : []) {
+        if (typeof row?.source !== 'string' || typeof row?.key !== 'string' || !row.key) {
+            continue;
+        }
+        const id = rowKey(row.source, row.key);
+        if (received.has(id) || seen.has(id)) {
+            continue;
+        }
+        seen.add(id);
+        result.push({
+            source: row.source,
+            key: row.key,
+            // rows of unknown keys (datafield '') were switches of built-in fields as well
+            datafield: row.datafield || row.key,
+            targets: String(row.targets ?? '')
+                .split(',')
+                .map(target => target.trim())
+                .filter(Boolean),
+            sample: null,
+            firstSeen: 0,
+            lastSeen: 0,
+            notReceived: true,
+        });
+    }
+    return result;
 }

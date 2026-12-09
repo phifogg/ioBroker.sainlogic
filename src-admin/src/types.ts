@@ -14,12 +14,18 @@ export interface FieldRegistryEntry {
     /** upload protocol parameter (PASSWORD, rtfreq, ...), never written to a state */
     protocolKey?: boolean;
     suggestion?: { id: string; kind: string; unit?: string };
+    /** only in the overview: a row of the field table that is not in info.fields */
+    notReceived?: boolean;
 }
 
 export interface FieldTableRow {
     enabled?: boolean;
     source: string;
     key: string;
+    /** informational */
+    datafield?: string;
+    /** informational: target states, comma separated */
+    targets?: string;
 }
 
 export interface CustomFieldRow {

@@ -319,12 +319,12 @@
                             "value": "all"
                         },
                         {
-                            "label": "Only fields enabled in the table",
+                            "label": "Only fields switched on below",
                             "value": "table"
                         }
                     ],
                     "default": "all",
-                    "help": "Fields without a table row are created with 'Create all known fields' and ignored with 'Only fields enabled in the table'",
+                    "help": "'Create all known fields' writes every field that is not switched off below, 'Only fields switched on below' writes only switched on fields",
                     "xs": 12,
                     "sm": 12,
                     "md": 8,
@@ -371,7 +371,7 @@
                 "groupsHint": {
                     "newLine": true,
                     "type": "staticText",
-                    "text": "A switched off group is not written, regardless of the table. Max and min values are selected in the Scheduler tab.",
+                    "text": "A switched off group is not written, regardless of the switches below. Max and min values are selected in the Scheduler tab.",
                     "xs": 12,
                     "sm": 12,
                     "md": 12,
@@ -387,88 +387,10 @@
                 "fieldOverview": {
                     "newLine": true,
                     "type": "custom",
-                    "url": "custom/customComponents.js",
+                    "url": "custom/customComponents.js?v=9f748a6de9",
                     "name": "ConfigCustomSainlogicSet/Components/FieldOverview",
-                    "i18n": true,
                     "guiApi": 2,
                     "bundlerType": "module",
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 12,
-                    "lg": 12,
-                    "xl": 12
-                },
-                "tableHeader": {
-                    "newLine": true,
-                    "type": "header",
-                    "text": "Field table",
-                    "size": 5
-                },
-                "loadFields": {
-                    "newLine": true,
-                    "type": "sendTo",
-                    "label": "Load received fields",
-                    "command": "loadFields",
-                    "jsonData": "{\"table\": ${JSON.stringify(data.field_table || [])}, \"mode\": \"${data.field_mode}\"}",
-                    "useNative": true,
-                    "showProcess": true,
-                    "variant": "outlined",
-                    "help": "Adds every field received so far (see info.fields) to the table, nothing is queried from the station; existing switches are kept. The instance must be running.",
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 6,
-                    "lg": 4,
-                    "xl": 4
-                },
-                "field_table": {
-                    "newLine": true,
-                    "type": "table",
-                    "label": "Field table",
-                    "noDelete": true,
-                    "export": true,
-                    "items": [
-                        {
-                            "type": "checkbox",
-                            "attr": "enabled",
-                            "title": "Active",
-                            "width": "8%",
-                            "default": true
-                        },
-                        {
-                            "type": "text",
-                            "attr": "source",
-                            "title": "Source",
-                            "width": "14%",
-                            "readOnly": true,
-                            "filter": true,
-                            "sort": true
-                        },
-                        {
-                            "type": "text",
-                            "attr": "key",
-                            "title": "Station key",
-                            "width": "20%",
-                            "readOnly": true,
-                            "filter": true,
-                            "sort": true
-                        },
-                        {
-                            "type": "text",
-                            "attr": "datafield",
-                            "title": "Datapoint",
-                            "width": "20%",
-                            "readOnly": true,
-                            "filter": true,
-                            "sort": true
-                        },
-                        {
-                            "type": "text",
-                            "attr": "targets",
-                            "title": "Target states",
-                            "width": "38%",
-                            "readOnly": true
-                        }
-                    ],
                     "xs": 12,
                     "sm": 12,
                     "md": 12,

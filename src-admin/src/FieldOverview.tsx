@@ -6,6 +6,7 @@ import {
     Chip,
     InputAdornment,
     LinearProgress,
+    Switch,
     Table,
     TableBody,
     TableCell,
@@ -22,7 +23,15 @@ import { Search } from '@mui/icons-material';
 import { I18n } from '@iobroker/gui-components';
 import { ConfigGeneric, type ConfigGenericProps, type ConfigGenericState } from '@iobroker/json-config';
 
-import { channelOf, FieldStatusResolver, isActive, type FieldStatus } from './fieldStatus';
+import {
+    channelOf,
+    FieldStatusResolver,
+    isActive,
+    notReceivedFields,
+    setFieldSwitch,
+    type FieldStatus,
+} from './fieldStatus';
+import { registerTranslations } from './i18n';
 import type { FieldConfig, FieldRegistryEntry } from './types';
 
 type StatusFilter = 'all' | 'active' | 'off' | 'unknown';
@@ -40,6 +49,8 @@ interface FieldOverviewState extends ConfigGenericState {
 interface OverviewRow {
     field: FieldRegistryEntry;
     status: FieldStatus;
+    /** switch of a built-in field, `null` for unknown keys */
+    switchedOn: boolean | null;
     target: string | null;
     channel: string;
 }
@@ -59,8 +70,8 @@ function t(word: string, ...args: (string | number)[]): string {
 }
 
 /**
- * Read-only overview of every field received from the station (state `info.fields`): status under the
- * current, possibly unsaved settings of the tab, target state and live value.
+ * Overview of every field received from the station (state `info.fields`) and every field of the field
+ * table: switch, status under the current (possibly unsaved) settings of the tab, target state and live value.
  */
 export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, FieldOverviewState> {
     private subscribed: string[] = [];
@@ -68,6 +79,7 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
 
     constructor(props: ConfigGenericProps) {
         super(props);
+        registerTranslations();
         this.state = {
             ...this.state,
             fields: null,
@@ -166,13 +178,19 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
     }
 
     private buildRows(): OverviewRow[] {
-        const resolver = new FieldStatusResolver(this.props.data as FieldConfig);
-        return (this.state.fields ?? [])
-            .filter(field => !field.protocolKey)
-            .map(field => {
-                const { status, target } = resolver.resolve(field);
-                return { field, status, target, channel: channelOf(target) };
-            });
+        const config = this.props.data as FieldConfig;
+        const resolver = new FieldStatusResolver(config);
+        const received = (this.state.fields ?? []).filter(field => !field.protocolKey);
+        return [...received, ...notReceivedFields(config.field_table, this.state.fields ?? [])].map(field => {
+            const { status, target } = resolver.resolve(field);
+            const switchedOn = field.datafield ? resolver.isSwitchedOn(field.source, field.key) : null;
+            return { field, status, switchedOn, target, channel: channelOf(target) };
+        });
+    }
+
+    private onSwitch(field: FieldRegistryEntry, enabled: boolean): void {
+        const config = this.props.data as FieldConfig;
+        this.props.onChange('field_table', setFieldSwitch(config.field_table, field, enabled));
     }
 
     private matches(row: OverviewRow): boolean {
@@ -217,6 +235,9 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
     private formatAge(row: OverviewRow): string {
         const id = row.target ? `${this.namespace}.${row.target}` : null;
         const ts = Math.max((id && this.state.values[id]?.ts) || 0, row.field.lastSeen || 0);
+        if (row.field.notReceived) {
+            return t('not_received');
+        }
         if (!ts) {
             return '–';
         }
@@ -268,7 +289,7 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
         const active = rows.filter(row => isActive(row.status)).length;
         // the source column only helps if fields of several protocols were received
         const showSource = new Set(rows.map(row => row.field.source)).size > 1;
-        const columns = showSource ? 6 : 5;
+        const columns = showSource ? 7 : 6;
 
         return (
             <Box sx={{ width: '100%', minWidth: 0 }}>
@@ -306,7 +327,7 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
                         <ToggleButton value="unknown">{t('filter_unknown')}</ToggleButton>
                     </ToggleButtonGroup>
                     <Typography variant="body2" sx={{ opacity: 0.7 }}>
-                        {t('summary', rows.length, active)}
+                        {t('summary', rows.filter(row => !row.field.notReceived).length, active)}
                     </Typography>
                 </Box>
 
@@ -317,6 +338,7 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
                         <Table size="small">
                             <TableHead>
                                 <TableRow>
+                                    <TableCell padding="checkbox">{t('col_switch')}</TableCell>
                                     <TableCell>{t('col_status')}</TableCell>
                                     <TableCell>{t('col_key')}</TableCell>
                                     {showSource ? <TableCell>{t('col_source')}</TableCell> : null}
@@ -343,6 +365,17 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
                                                 key={`${row.field.source}/${row.field.key}`}
                                                 sx={{ opacity: isActive(row.status) ? 1 : 0.6 }}
                                             >
+                                                <TableCell padding="checkbox">
+                                                    {row.switchedOn === null ? null : (
+                                                        <Switch
+                                                            size="small"
+                                                            checked={row.switchedOn}
+                                                            disabled={!!this.props.disabled}
+                                                            onChange={(_e, checked) => this.onSwitch(row.field, checked)}
+                                                            slotProps={{ input: { 'aria-label': row.field.key } }}
+                                                        />
+                                                    )}
+                                                </TableCell>
                                                 <TableCell>{this.renderStatus(row.status)}</TableCell>
                                                 <TableCell sx={{ fontFamily: 'monospace' }}>{row.field.key}</TableCell>
                                                 {showSource ? <TableCell>{row.field.source}</TableCell> : null}
