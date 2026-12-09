@@ -45,6 +45,8 @@ export interface CustomFieldRow {
 export interface CustomFieldOptions {
     kinds: { value: string; label: string }[];
     units: string[];
+    /** channels a custom target state must not be placed in (RESERVED_CHANNELS in lib/customfields.js) */
+    reservedChannels: string[];
 }
 
 /** the part of the adapter config (native) the field overview reads */

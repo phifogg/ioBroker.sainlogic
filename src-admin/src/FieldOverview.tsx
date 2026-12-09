@@ -33,8 +33,10 @@ import { ConfigGeneric, type ConfigGenericProps, type ConfigGenericState } from 
 
 import {
     channelOf,
+    checkCustomFieldId,
     CUSTOM_FIELD_SOURCES,
     customFieldId,
+    customFieldTarget,
     FieldStatusResolver,
     findCustomField,
     isActive,
@@ -58,7 +60,15 @@ interface FieldOverviewState extends ConfigGenericState {
     statusFilter: StatusFilter;
     now: number;
     /** custom field being edited in the dialog */
-    editing: { field: FieldRegistryEntry; kind: string; unit: string } | null;
+    editing: {
+        field: FieldRegistryEntry;
+        kind: string;
+        unit: string;
+        /** target state as typed, empty for weather.custom.<key> */
+        id: string;
+        /** target state before the dialog was opened */
+        previous: string;
+    } | null;
 }
 
 interface OverviewRow {
@@ -192,6 +202,12 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
                 ids.add(`${ns}.${customFieldId(field.key)}`);
             }
         }
+        // custom fields with a chosen target state
+        for (const row of (this.props.data as FieldConfig).custom_fields ?? []) {
+            if (row && typeof row.key === 'string') {
+                ids.add(`${ns}.${customFieldTarget(row, this.customOptions.reservedChannels)}`);
+            }
+        }
         const fresh = [...ids].filter(id => !this.subscribed.includes(id));
         if (fresh.length) {
             this.subscribed.push(...fresh);
@@ -201,7 +217,7 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
 
     private buildRows(): OverviewRow[] {
         const config = this.props.data as FieldConfig;
-        const resolver = new FieldStatusResolver(config);
+        const resolver = new FieldStatusResolver(config, this.customOptions.reservedChannels);
         const all = this.state.fields ?? [];
         const notReceived = notReceivedFields(config.field_table, all);
         const shown = [...all, ...notReceived];
@@ -239,6 +255,7 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
         return {
             kinds: Array.isArray(schema.kinds) ? schema.kinds : [],
             units: Array.isArray(schema.units) ? schema.units : [],
+            reservedChannels: Array.isArray(schema.reservedChannels) ? schema.reservedChannels : [],
         };
     }
 
@@ -249,13 +266,34 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
 
     private openEditor(field: FieldRegistryEntry): void {
         const row = findCustomField((this.props.data as FieldConfig).custom_fields, field.source, field.key);
+        const previous = row
+            ? customFieldTarget(row, this.customOptions.reservedChannels)
+            : customFieldId(field.key);
         this.setState({
             editing: {
                 field,
                 kind: row?.kind ?? field.suggestion?.kind ?? 'number',
                 unit: row?.unit ?? field.suggestion?.unit ?? '',
+                id: previous === customFieldId(field.key) ? '' : previous,
+                previous,
             },
         });
+    }
+
+    /** target state typed in the dialog and what is wrong with it */
+    private checkEditorId(): { id: string; error: string } {
+        const editing = this.state.editing!;
+        const id = editing.id.trim() || customFieldId(editing.field.key);
+        const { reservedChannels } = this.customOptions;
+        const problem = checkCustomFieldId(id, reservedChannels);
+        if (problem) {
+            return { id, error: t(`id_${problem}`) };
+        }
+        // two keys writing the same state: the adapter would use weather.custom.<key> for the second one
+        const used = ((this.props.data as FieldConfig).custom_fields ?? []).some(
+            row => row?.key !== editing.field.key && customFieldTarget(row, reservedChannels) === id,
+        );
+        return { id, error: used ? t('id_used') : '' };
     }
 
     private saveEditor(): void {
@@ -263,13 +301,17 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
         if (!editing) {
             return;
         }
+        const { id, error } = this.checkEditorId();
+        if (error) {
+            return;
+        }
         const config = this.props.data as FieldConfig;
         const unit = editing.kind === 'number' ? editing.unit.trim() : '';
         void this.onChange(
             'custom_fields',
-            setCustomField(config.custom_fields, editing.field, { kind: editing.kind, unit }),
+            setCustomField(config.custom_fields, editing.field, { kind: editing.kind, unit, id }),
         );
-        this.setState({ editing: null });
+        this.setState({ editing: null }, () => void this.subscribeTargets());
     }
 
     private renderEditor(): React.JSX.Element | null {
@@ -279,6 +321,13 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
         }
         const { kinds, units } = this.customOptions;
         const sample = editing.field.sample;
+        const check = this.checkEditorId();
+        // ioBroker cannot rename a state: a new one is created, the old one stays with its values
+        const previousId = `${this.namespace}.${editing.previous}`;
+        const moved =
+            !check.error &&
+            check.id !== editing.previous &&
+            (previousId in this.state.units || this.state.values[previousId] != null);
         return (
             <Dialog
                 open
@@ -321,15 +370,27 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
                                 )}
                             />
                         ) : null}
-                        <Typography variant="body2">
-                            {t('col_target')}:{' '}
-                            <Box
-                                component="span"
-                                sx={{ fontFamily: 'monospace' }}
-                            >
-                                {customFieldId(editing.field.key)}
-                            </Box>
-                        </Typography>
+                        <TextField
+                            variant="standard"
+                            label={t('col_target')}
+                            value={editing.id}
+                            placeholder={customFieldId(editing.field.key)}
+                            onChange={e => this.setState({ editing: { ...editing, id: e.target.value } })}
+                            error={!!check.error}
+                            helperText={check.error || t('id_hint')}
+                            slotProps={{
+                                input: {
+                                    sx: { fontFamily: 'monospace' },
+                                    startAdornment: (
+                                        <InputAdornment position="start">{`${this.namespace}.`}</InputAdornment>
+                                    ),
+                                },
+                                inputLabel: { shrink: true },
+                            }}
+                        />
+                        {moved ? (
+                            <Alert severity="warning">{t('id_moved', `${this.namespace}.${editing.previous}`)}</Alert>
+                        ) : null}
                         {sample !== null && sample !== undefined && sample !== '' ? (
                             <Typography variant="body2">
                                 {t('example')}: {String(sample)}
@@ -340,6 +401,7 @@ export default class FieldOverview extends ConfigGeneric<ConfigGenericProps, Fie
                 <DialogActions>
                     <Button
                         variant="contained"
+                        disabled={!!check.error}
                         onClick={() => this.saveEditor()}
                     >
                         {t('ok')}

@@ -10,6 +10,9 @@ const {
     CUSTOM_FIELD_KINDS,
     CUSTOM_NUMBER_UNITS,
     CustomFields,
+    RESERVED_CHANNELS,
+    checkCustomFieldId,
+    customFieldTarget,
     sanitizeKey,
     suggestCustomField,
 } = require('./lib/customfields');
@@ -183,6 +186,51 @@ describe('CustomFields', () => {
         expect(custom.byTarget.get('weather.custom.co2')?.unit).to.equal('ppm');
     });
 
+    it('writes to the target state chosen for the row, an unusable one falls back to weather.custom', () => {
+        const custom = new CustomFields([
+            { enabled: true, source: PROT_EW, key: 'soiltempf', kind: 'temperature', id: 'garden.soil.temp' },
+            { enabled: true, source: PROT_EW, key: 'co2', kind: 'number', id: 'weather.current.co2' },
+            { enabled: true, source: PROT_EW, key: 'pm25_ch1', kind: 'number', id: 'no channel' },
+            { enabled: false, source: PROT_EW, key: 'lowbatt', kind: 'number', id: 'garden.lowbatt' },
+        ]);
+        const temp = custom.get(PROT_EW, 'soiltempf');
+        expect(temp?.id).to.equal('garden.soil.temp');
+        expect(temp?.def).to.include({ id: 'temp', unit_config: 'unit_temperature' });
+        expect(temp?.def.channels).to.deep.equal([{ channel: 'garden.soil', name: 'soiltempf' }]);
+        expect(custom.byTarget.get('garden.soil.temp')).to.equal(temp?.def);
+        // a built-in channel would collide with the states of the adapter
+        expect(custom.get(PROT_EW, 'co2')?.id).to.equal('weather.custom.co2');
+        expect(custom.get(PROT_EW, 'pm25_ch1')?.id).to.equal('weather.custom.pm25_ch1');
+        expect([...custom.disabledTargets]).to.deep.equal(['garden.lowbatt']);
+    });
+
+    it('does not let two keys write the same state, one key of both protocols may', () => {
+        const custom = new CustomFields([
+            { enabled: true, source: PROT_EW, key: 'soiltempf', kind: 'temperature', id: 'garden.temp' },
+            { enabled: true, source: PROT_WU, key: 'soiltempf', kind: 'temperature', id: 'garden.temp' },
+            { enabled: true, source: PROT_EW, key: 'tf_ch1', kind: 'temperature', id: 'garden.temp' },
+        ]);
+        expect(custom.get(PROT_EW, 'soiltempf')?.id).to.equal('garden.temp');
+        expect(custom.get(PROT_WU, 'soiltempf')?.id).to.equal('garden.temp');
+        expect(custom.get(PROT_EW, 'tf_ch1')?.id).to.equal('weather.custom.tf_ch1');
+    });
+
+    it('checks chosen target states', () => {
+        expect(checkCustomFieldId('garden.soil')).to.equal(null);
+        expect(checkCustomFieldId('weather.custom.AqPM2_5')).to.equal(null);
+        expect(checkCustomFieldId('weather.soil.temp')).to.equal(null);
+        for (const id of ['soil', 'garden..soil', 'garden.soil.', 'garden.soil temp', 'sainlogic.0:x', 'gärten.x', '', 1]) {
+            expect(checkCustomFieldId(id), String(id)).to.equal('format');
+        }
+        for (const id of ['info.x', 'weather.current.x', 'weather.current.3.x', 'weather.maxvalues.daily.x', 'info']) {
+            expect(checkCustomFieldId(id), id).to.equal(id === 'info' ? 'format' : 'reserved');
+        }
+        expect(RESERVED_CHANNELS).to.include.members(['info', 'weather.current', 'weather.info', 'weather.daily']);
+        expect(RESERVED_CHANNELS).to.not.include(CUSTOM_CHANNEL);
+        expect(customFieldTarget({ key: 'AqPM2.5', id: ' garden.pm ' })).to.equal('garden.pm');
+        expect(customFieldTarget({ key: 'AqPM2.5' })).to.equal('weather.custom.AqPM2_5');
+    });
+
     it('ignores invalid configurations', () => {
         expect(new CustomFields(undefined).size).to.equal(0);
         expect(new CustomFields([{ enabled: true, source: 'gateway', key: 'x' }, { enabled: true }]).size).to.equal(0);
@@ -345,6 +393,41 @@ describe('Cleanup of custom fields', () => {
             ['weather.custom.old', REASON_UNKNOWN],
         ]);
     });
+
+    it('knows chosen target states and offers the state left behind by a changed target', () => {
+        const ids = ['garden.soil', 'garden.batt', 'weather.custom.soiltempf', 'garden.removed'];
+        /** @type {Record<string, any>} */
+        const objects = {};
+        /** @type {Record<string, any>} */
+        const states = {};
+        for (const id of ids) {
+            objects[`sainlogic.0.${id}`] = { type: 'state', common: {}, native: {} };
+            states[`sainlogic.0.${id}`] = { val: 1, ts: NOW - 40 * DAY };
+        }
+        const config = {
+            custom_fields: [
+                { enabled: true, source: PROT_EW, key: 'soiltempf', kind: 'temperature', id: 'garden.soil' },
+                { enabled: false, source: PROT_EW, key: 'lowbatt', kind: 'number', id: 'garden.batt' },
+            ],
+        };
+        const rows = findObsoleteStates({
+            namespace: 'sainlogic.0',
+            objects,
+            states,
+            protectedIds: new Set(),
+            config,
+            filter: new FieldFilter(config),
+            fields: [],
+            days: 30,
+            now: NOW,
+        });
+        expect(rows.map(r => [r.id, r.reason])).to.deep.equal([
+            ['garden.batt', REASON_SWITCHED_OFF],
+            ['garden.removed', REASON_UNKNOWN],
+            ['garden.soil', REASON_STALE],
+            ['weather.custom.soiltempf', REASON_UNKNOWN],
+        ]);
+    });
 });
 
 describe('Custom fields admin config', () => {
@@ -360,6 +443,10 @@ describe('Custom fields admin config', () => {
         );
         expect(ioPackage.native.custom_fields).to.deep.equal([]);
         expect(jsonConfig.items).to.not.have.property('customFields');
+    });
+
+    it('passes the channels a chosen target state must not use', () => {
+        expect(overview.reservedChannels).to.deep.equal([...RESERVED_CHANNELS]);
     });
 
     it('offers the fixed units of the built-in fields', () => {

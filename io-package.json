@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "sainlogic",
-    "version": "2.1.0-alpha.4",
+    "version": "2.1.0-alpha.5",
     "news": {
       "2.0.1": {
         "en": "Tab 'Cleanup': the buttons 'Select all' and 'Deselect all' take the full width on very small screens (repochecker W5508)",
