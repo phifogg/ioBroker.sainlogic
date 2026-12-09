@@ -16,7 +16,10 @@ describe('Admin components', () => {
         .join('\n');
 
     it('loads the current build: the URL in jsonConfig carries the hash of customComponents.js', () => {
-        const entry = fs.readFileSync(path.join(__dirname, 'admin', 'custom', 'customComponents.js'));
+        // line endings as built: git for Windows checks the file out with CRLF
+        const entry = fs
+            .readFileSync(path.join(__dirname, 'admin', 'custom', 'customComponents.js'), 'utf8')
+            .replace(/\r\n/g, '\n');
         const hash = crypto.createHash('sha256').update(entry).digest('hex').slice(0, 10);
         const config = fs.readFileSync(path.join(__dirname, 'admin', 'jsonConfig.json'), 'utf8');
         const urls = config.match(/"custom\/customComponents\.js[^"]*"/g) ?? [];

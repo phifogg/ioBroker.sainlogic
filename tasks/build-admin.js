@@ -33,7 +33,8 @@ fs.cpSync(build, target, {
 // carries a hash of the file, so it changes with every build that changes the components.
 const hash = crypto
     .createHash('sha256')
-    .update(fs.readFileSync(path.join(target, ENTRY)))
+    // same line endings on every OS (git for Windows checks out with CRLF), see admincomponents.test.js
+    .update(fs.readFileSync(path.join(target, ENTRY), 'utf8').replace(/\r\n/g, '\n'))
     .digest('hex')
     .slice(0, 10);
 const configFile = path.join(root, 'admin', 'jsonConfig.json');
