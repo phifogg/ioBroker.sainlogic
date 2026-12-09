@@ -1,8 +1,21 @@
 {
   "common": {
     "name": "sainlogic",
-    "version": "2.0.0",
+    "version": "2.0.1",
     "news": {
+      "2.0.1": {
+        "en": "Tab 'Cleanup': the buttons 'Select all' and 'Deselect all' take the full width on very small screens (repochecker W5508)",
+        "de": "Tab 'Cleanup': Die Buttons 'Alles auswählen' und 'Alle abwählen' sind auf sehr kleinen Bildschirmen breit (Repochecker W5508)",
+        "ru": "Вкладка «Очистка»: кнопки «Выбрать все» и «Отменить выбор» занимают всю ширину на очень маленьких экранах (repochecker W5508)",
+        "pt": "Aba “Limpar”: os botões “Selecionar tudo” e “Desmarcar tudo” ocupam toda a largura em telas pequenas (repochecker W5508)",
+        "nl": "Tabblad 'Opschonen': de knoppen 'Alles selecteren' en 'Alles deselecteren' nemen de volledige breedte over op zeer kleine schermen (repochecker W5508)",
+        "fr": "Onglet « Nettoyage » : les boutons « Tout sélectionner » et « Tout désélectionner » s'affichent en plein écran (repochecker W5508)",
+        "it": "Scheda «Cleanup»: i pulsanti «Seleziona tutto» e «Deseleziona tutto» su schermi molto piccoli (repochecker W5508)",
+        "es": "Pestaña «Limpiar»: los botones «Seleccionar todo» y «Deseleccionar todo» ocupan todo el ancho en pantallas muy pequeñas (repochecker W5508)",
+        "pl": "Zakładka „Czyszczenie”: przyciski „Wybierz wszystko” i „Usuń zaznaczenie wszystkich” mają pełną szerokość na bardzo małych ekranach (repochecker W5508)",
+        "uk": "Вкладка «Очищення»: кнопки «Вибрати все» та «Зняти вибір всього» займають всю ширину на дуже маленьких екранах (repochecker W5508)",
+        "zh-cn": "选项卡 “清理”：在非常小的屏幕上，“全选” 和 “取消全选” 按钮占据了全部宽度（repochecker W5508）"
+      },
       "2.0.0": {
         "en": "New tab 'Fields': choose which fields are written (all known fields or only fields enabled in a table), switch off whole channel groups and load the received fields into the table\nNew tab 'Custom fields': fields the adapter does not know yet can be written to own states in `weather.custom`, with a kind (temperature °F, rain in, pressure inHg, wind mph, solar W/m², humidity, number with unit, text) that follows the display units like the built-in fields; units for numbers can be picked from the units of the built-in fields or entered freely\nNew tab 'Cleanup': find and delete states that are switched off, outdated or no longer defined and were not updated for a given number of days; buttons to select or deselect all states of the list\nNew state `info.fields` lists every field received from the station, including fields the adapter does not support yet, with a suggestion how to store them\nGuide for the tabs 'Fields', 'Custom fields' and 'Cleanup' in English and German (`docs/`), linked from the admin; issue form for reporting new fields, linked from the tab 'Custom fields'\nAdmin settings are translated into all languages; unused translation keys of the old admin page removed\nParticulate matter states (`pm25_co2`, `pm10_co2`, `pm25_24h_co2`, `pm10_24h_co2`) use the unit `µg/m³` instead of `ug/m3`; existing states are updated with their next value\nWunderground protocol: the station time (`dateutc`) is now written to `info.dateutc` like for Ecowitt\nDisplay unit mph now uses the exact factor 1.60934 like the listener conversion\nThe used listener port is reported to js-controller 8, which warns when a port is used twice\nRemoved the unmaintained `expr-eval` dependency (security alerts without a fix); unit conversions are plain functions now",
         "de": "Neuer Tab „Felder“: festlegen, welche Felder geschrieben werden (alle bekannten Felder oder nur die in einer Tabelle eingeschalteten), ganze Kanalgruppen ausschalten und die empfangenen Felder in die Tabelle laden\nNeuer Tab „Eigene Felder“: Felder, die der Adapter noch nicht kennt, können in eigene States in `weather.custom` geschrieben werden, mit einer Art (Temperatur °F, Regen in, Luftdruck inHg, Wind mph, Sonneneinstrahlung W/m², Luftfeuchte, Zahl mit Einheit, Text), die wie bei den eingebauten Feldern den Anzeigeeinheiten folgt; Einheiten für Zahlen können aus den Einheiten der eingebauten Felder gewählt oder frei eingegeben werden\nNeuer Tab „Aufräumen“: States finden und löschen, die ausgeschaltet, veraltet oder nicht mehr definiert sind und seit einer einstellbaren Anzahl von Tagen nicht aktualisiert wurden; Buttons zum Aus- und Abwählen aller States der Liste\nNeuer State `info.fields` listet jedes von der Station empfangene Feld, auch Felder, die der Adapter noch nicht unterstützt, mit einem Vorschlag, wie sie gespeichert werden können\nAnleitung für die Tabs „Felder“, „Eigene Felder“ und „Aufräumen“ auf Englisch und Deutsch (`docs/`), verlinkt im Admin; Issue-Formular zum Melden neuer Felder, verlinkt im Tab „Eigene Felder“\nAdmin-Einstellungen sind in alle Sprachen übersetzt; unbenutzte Übersetzungen der alten Admin-Seite entfernt\nFeinstaub-States (`pm25_co2`, `pm10_co2`, `pm25_24h_co2`, `pm10_24h_co2`) verwenden die Einheit `µg/m³` statt `ug/m3`; bestehende States werden mit dem nächsten Wert angepasst\nWunderground-Protokoll: die Stationszeit (`dateutc`) wird jetzt wie bei Ecowitt in `info.dateutc` geschrieben\nDie Anzeigeeinheit mph verwendet jetzt wie die Listener-Umrechnung den exakten Faktor 1,60934\nDer verwendete Listener-Port wird an js-controller 8 gemeldet, der warnt, wenn ein Port doppelt belegt ist\nDie nicht mehr gepflegte Abhängigkeit `expr-eval` entfernt (Sicherheitswarnungen ohne Fix); Einheitenumrechnungen sind jetzt einfache Funktionen",
@@ -80,19 +93,6 @@
         "pl": "#331 Dodano wartości wilgotności gleby surowej WH51 AD (soilad1 - soilad16)\n#319 Dodano czujnik gleby WH52/DP110 (wilgotność, temperatura, EC, wartości AD, bateria)\nDodano napięcie akumulatora miernika deszczowego WN20 (wn20batt)\nNaprawiono mapowanie numerów kanałów 10 i wyższych na niewłaściwy kanał (np. soilhumidiure12 nadpisał kanał 2)\nPrzywrócono automatyczne wdrażanie npm za pomocą zaufanego publikowania\nZaktualizowano @iobroker /testing do wersji 6.3.1",
         "uk": "#331 Додані значення АД вологості сирого ґрунту WH51 (ґрунт1 - ґрунт16)\n#319 Додано датчик ґрунту WH52/DP110 (вологість, температура, EC, значення AD, акумулятор)\nДодана напруга акумулятора дощовика WN20 (wn20batt)\nВиправлено, що номери каналів 10 і вище відображаються на неправильному каналі (наприклад, soilmoasture12 перезаписано канал 2)\nВідновлено автоматичне розгортання npm за допомогою довіреної публікації\nОновлено @iobroker /тестування до 6.3.1",
         "zh-cn": "#331 添加了 WH51 原始土壤湿度 AD 值 (soilad1-soilad16)\n#319 添加了 WH52/DP110 土壤传感器（湿度、温度、EC、AD 值、电池）\n增加了 WN20 雨量计电池电压 (wn20batt)\n修复了信道编号 10 及更高版本被映射到错误信道的问题（例如 soilmoisture12 覆盖了频道 2）\n通过可信发布恢复了自动 npm 部署\n将 @iobroker /testing 更新到 6.3.1"
-      },
-      "1.2.12": {
-        "en": "#374 Change type if info\nDependabot updates",
-        "de": "#374 Art der Info ändern\nAbhängig von Updates",
-        "ru": "#374 Изменить тип информации\nЗависимые обновления",
-        "pt": "#374 Mudar o tipo de dado\nDepende de updates",
-        "nl": "#374 Soort informatie wijzigen\nUpdates afhankelijk",
-        "fr": "#374 Modifier le type d'info\nMises à jour de Dependabot",
-        "it": "#374 Cambia tipo di info\nIn base agli update",
-        "es": "#374 Cambiar tipo de dato\nEl dependabot cambia",
-        "pl": "#374 Zmień typ, jeśli informacje\nAktualizacje Dependabot",
-        "uk": "#374 Змініть тип, якщо інформація\nНезалежні оновлення",
-        "zh-cn": "#374 更改信息类型\nDependabot 更新"
       }
     },
     "tier": 3,
