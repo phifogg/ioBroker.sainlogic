@@ -1,4 +1,14 @@
 # Older changes
+## 1.5.0 (2026-11-28)
+- Fixed values being rejected as out of range when a non-default display unit is used (e.g. temperatures above 80 °F, wind speeds above 1000 fpm). Limits are now converted to the display unit and updated on existing datapoints, also when the unit setting is changed
+- Scheduler: values the station reports as "no value" (e.g. UV raw 0xffff) are discarded
+- Tightened plausibility limits for UV raw and solar radiation, added limits for 24h rain, yearly piezo rain, total rain and VPD
+- New datapoints are created with the configured display unit right away
+- mmHg can now be selected as pressure unit; inHg is shown with 2 decimals
+- Fixed names of event and hourly rain datapoints
+- Removed the unused UV unit setting
+- Type checking (tsc) is now part of CI
+
 ## 1.4.0 (2026-11-28)
 - #379 Added WS3900A Ecowitt listener fields: rain of the last 24h (last24hrain), VPD, console battery voltage, heap and interval
 - Added heat index (heatindex) to current and max values in scheduler mode

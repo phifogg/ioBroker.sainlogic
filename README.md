@@ -154,7 +154,7 @@ Station does not answer to scheduler commands, so only listener mode is supporte
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 2.1.0 (2026-12-09)
 - Tab 'Fields': new overview of all received fields with a switch, status, target state and live value, grouped by channel, with search and filter; the status follows the settings of the tab before saving. It replaces the field table and the button 'Load received fields'; fields that are not received any more but have a switch setting are listed, too. Saved switches are kept
 - Unknown keys are stored as custom fields directly in the overview: switch them on, kind and unit in a dialog; the tab 'Custom fields' and its button 'Load unknown fields' are removed, saved custom fields are kept. The link to report a new field is in the tab 'Fields' now
 - Custom fields can be written to a target state of your choice inside the instance (not in the channels of the built-in fields); the old state stays and is offered in the tab 'Cleanup'
@@ -184,16 +184,6 @@ Station does not answer to scheduler commands, so only listener mode is supporte
 ### 1.6.0 (2026-11-30)
 - Updated binary-parser to 3.0.0; Node.js 22.12 or newer is required now
 - Listener: values the station reports as -9999 for sensors that are not connected are discarded instead of producing warnings on every update (#171)
-
-### 1.5.0 (2026-11-28)
-- Fixed values being rejected as out of range when a non-default display unit is used (e.g. temperatures above 80 °F, wind speeds above 1000 fpm). Limits are now converted to the display unit and updated on existing datapoints, also when the unit setting is changed
-- Scheduler: values the station reports as "no value" (e.g. UV raw 0xffff) are discarded
-- Tightened plausibility limits for UV raw and solar radiation, added limits for 24h rain, yearly piezo rain, total rain and VPD
-- New datapoints are created with the configured display unit right away
-- mmHg can now be selected as pressure unit; inHg is shown with 2 decimals
-- Fixed names of event and hourly rain datapoints
-- Removed the unused UV unit setting
-- Type checking (tsc) is now part of CI
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
