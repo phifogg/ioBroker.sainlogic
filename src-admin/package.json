@@ -24,6 +24,6 @@
         "vite": "^8.3.8",
         "vite-plugin-commonjs": "^0.10.4",
         "@iobroker/types": "^7.2.5",
-        "typescript": "~6.0.3"
+        "typescript": "~7.0.2"
     }
 }
