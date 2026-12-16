@@ -9,6 +9,12 @@
 [![Known Vulnerabilities](https://snyk.io/test/github/phifogg/ioBroker.sainlogic/badge.svg)](https://snyk.io/test/github/phifogg/ioBroker.sainlogic)
 [![Test and Release](https://github.com/phifogg/ioBroker.sainlogic/actions/workflows/test-and-release.yml/badge.svg)](https://github.com/phifogg/ioBroker.sainlogic/actions/workflows/test-and-release.yml)
 
+### Sentry
+
+**This adapter uses Sentry libraries to automatically report exceptions and code errors to the developers.** For more details and for information how to disable the error reporting see [Sentry-Plugin Documentation](https://github.com/ioBroker/plugin-sentry#plugin-sentry)! Sentry reporting is used starting with js-controller 3.0.
+
+Besides crashes, the adapter reports errors it catches that point to a bug (e.g. a state that cannot be written). Expected errors such as an unreachable station, a wrong IP address or a port already in use are not reported. The reports contain the error, the state ID and value concerned, the adapter and Node.js version, but no configuration (IP addresses, passwords) of the adapter.
+
 ## sainlogic adapter for ioBroker
 
 Read data from a sainlogic based weather station
@@ -154,6 +160,8 @@ Station does not answer to scheduler commands, so only listener mode is supporte
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- Errors are reported to the developers via Sentry (can be disabled, see section 'Sentry')
 ### 2.1.0 (2026-12-09)
 - Tab 'Fields': new overview of all received fields with a switch, status, target state and live value, grouped by channel, with search and filter; the status follows the settings of the tab before saving. It replaces the field table and the button 'Load received fields'; fields that are not received any more but have a switch setting are listed, too. Saved switches are kept
 - Unknown keys are stored as custom fields directly in the overview: switch them on, kind and unit in a dialog; the tab 'Custom fields' and its button 'Load unknown fields' are removed, saved custom fields are kept. The link to report a new field is in the tab 'Fields' now

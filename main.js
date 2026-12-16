@@ -21,6 +21,7 @@ const { instanceObjects } = require('./io-package.json');
 // states created from io-package.json belong to the adapter itself and are never offered for deletion
 const PROTECTED_STATE_IDS = new Set(instanceObjects.filter(obj => obj.type === 'state').map(obj => obj._id));
 const { DATAFIELDS } = require('./lib/constants');
+const { reportError } = require('./lib/sentry');
 
 class Sainlogic extends utils.Adapter {
     /**
@@ -396,6 +397,7 @@ class Sainlogic extends utils.Adapter {
             const attrName = my_attr_def.channels?.[0]?.name || my_attr_def.id;
             this.verify_datapoint(attr, this, my_attr_def, attrName, display_val).catch(err => {
                 this.log.error(`Error updating datapoint ${attr}: ${err}`);
+                reportError(this, err, { stateId: attr, value: display_val });
             });
 
             if (c_id == 'winddir' && !customDef) {
@@ -410,6 +412,7 @@ class Sainlogic extends utils.Adapter {
                         this.getHeading(display_val, 16),
                     ).catch(err => {
                         this.log.error(`Error updating windheading: ${err}`);
+                        reportError(this, err, { stateId: 'weather.current.windheading', winddir: display_val });
                     });
                 }
             }
@@ -432,6 +435,7 @@ class Sainlogic extends utils.Adapter {
             response = await this.handleMessage(obj);
         } catch (error) {
             this.log.error(`Error handling message ${obj.command}: ${error}`);
+            reportError(this, error, { command: obj.command });
             response = { error: String(error) };
         }
 
@@ -600,6 +604,7 @@ class Sainlogic extends utils.Adapter {
             callback();
         } catch (e) {
             this.log.error(`Error during shutdown of Sainlogic Adapter: ${e}`);
+            reportError(this, e);
             callback();
         }
     }
