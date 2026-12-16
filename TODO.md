@@ -154,6 +154,8 @@ Building blocks available in jsonConfig (admin >= 7.6.20): `table` (rows in `nat
   - Add `common.plugins.sentry` with `dsn` to `io-package.json`; optionally set `pathWhitelist` / `errorBlacklist` to filter noise (e.g. `EADDRINUSE` from a wrongly configured listener port, `ECONNREFUSED` / timeouts from an unreachable station).
   - Report caught errors that indicate bugs (e.g. in `verify_datapoint`, `Scheduler` frame parsing) via `this.getPluginInstance('sentry')?.getSentryObject()?.captureException(err)`; do not report expected network or configuration errors.
   - Add the mandatory Sentry notice to `README.md` (what is reported, how to disable it via the `iobroker plugin disable sentry` / admin host settings).
+  - Done on `feat/sentry`: `lib/sentry.js` (`reportError`, no-op without plugin) called in `verify_datapoint` catches (main, gateway), `onMessage`, `onUnload`, listener start; README notice. Scheduler parse errors are not reported (they mean "wait for more TCP chunks").
+  - Open: DSN and `common.plugins.sentry` in `io-package.json`.
 
 ---
 
