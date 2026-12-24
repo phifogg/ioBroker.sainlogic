@@ -484,6 +484,13 @@ describe('Admin translations', () => {
                     texts.add(record[key]);
                 }
             }
+            // texts of the error and result maps of sendTo buttons
+            for (const key of ['error', 'result']) {
+                const map = record[key];
+                if (map && typeof map === 'object') {
+                    Object.values(map).forEach(text => typeof text === 'string' && texts.add(text));
+                }
+            }
             Object.values(record).forEach(child => collect(child, texts));
         }
         return texts;
