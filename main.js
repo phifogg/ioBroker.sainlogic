@@ -16,6 +16,7 @@ const FieldRegistry = require('./lib/fieldregistry');
 const { FieldFilter, FIELD_MODE_TABLE } = require('./lib/fieldfilter');
 const { CustomFields } = require('./lib/customfields');
 const { findObsoleteStates, normalizeCleanupDays, setSelection } = require('./lib/cleanup');
+const { discover } = require('./lib/discovery');
 const { instanceObjects } = require('./io-package.json');
 
 // states created from io-package.json belong to the adapter itself and are never offered for deletion
@@ -467,11 +468,52 @@ class Sainlogic extends utils.Adapter {
                 response = { native: { cleanup_list: await this.deleteObsoleteStates(list, data.days) } };
                 break;
             }
+            case 'discoverStations':
+                // "Search weather station" button in the tab 'Scheduler'
+                response = await this.discoverStations(data);
+                break;
             default:
                 this.log.warn(`Unknown message command: ${obj.command}`);
                 response = { error: `Unknown command: ${obj.command}` };
         }
         return response;
+    }
+
+    /**
+     * Searches weather stations by broadcast and subnet scan and fills the scheduler address.
+     * A configured address stays if that station was found again, otherwise the first station is taken.
+     *
+     * @param {{ subnet?: unknown, port?: unknown, address?: unknown }} data subnet to scan, port and current address
+     * @returns {Promise<object>} native values for the admin, or an error
+     */
+    async discoverStations(data) {
+        const stations = await discover({
+            subnet: typeof data.subnet === 'string' ? data.subnet : '',
+            port: Number(data.port),
+            log: msg => this.log.debug(msg),
+        });
+        this.log.info(
+            `Discovery found ${stations.length} weather station(s)${stations.length ? `: ${stations.map(s => s.ip).join(', ')}` : ''}`,
+        );
+        if (!stations.length) {
+            // the admin shows the text of the button's error map
+            return { error: 'noStationFound' };
+        }
+        const selected = stations.find(s => s.ip === data.address) ?? stations[0];
+        return {
+            native: {
+                ws_address: selected.ip,
+                ws_port: selected.port,
+                discovered_stations: stations.map(s => ({
+                    ip: s.ip,
+                    port: s.port,
+                    firmware: s.firmware ?? '',
+                    mac: s.mac ?? '',
+                    name: s.name ?? '',
+                    method: s.method,
+                })),
+            },
+        };
     }
 
     /**
