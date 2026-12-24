@@ -125,102 +125,18 @@
                     "lg": 1,
                     "xl": 1
                 },
-                "discover_subnet": {
+                "stationSearch": {
                     "newLine": true,
-                    "type": "text",
-                    "label": "Subnet to scan",
-                    "placeholder": "192.168.3.0/24",
-                    "help": "Optional, e.g. if the station is in another network than ioBroker. Empty: the networks of the ioBroker host",
-                    "default": "",
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 8,
-                    "lg": 5,
-                    "xl": 5
-                },
-                "discoverStations": {
-                    "type": "sendTo",
-                    "label": "Search weather station",
-                    "command": "discoverStations",
-                    "error": {
-                        "noStationFound": "No weather station found"
-                    },
-                    "jsonData": "{\"subnet\": ${JSON.stringify(data.discover_subnet || '')}, \"port\": ${Number(data.ws_port) || 45000}, \"address\": ${JSON.stringify(data.ws_address || '')}}",
-                    "useNative": true,
-                    "showProcess": true,
-                    "variant": "outlined",
-                    "help": "The instance must be running. Takes a few seconds",
+                    "type": "custom",
+                    "url": "custom/customComponents.js?v=737546f670",
+                    "name": "ConfigCustomSainlogicSet/Components/StationSearch",
+                    "guiApi": 2,
+                    "bundlerType": "module",
                     "xs": 12,
                     "sm": 12,
                     "md": 4,
                     "lg": 3,
                     "xl": 3
-                },
-                "discovered_stations": {
-                    "newLine": true,
-                    "type": "table",
-                    "label": "Found weather stations",
-                    "hidden": "!(data.discovered_stations || []).length",
-                    "noDelete": true,
-                    "items": [
-                        {
-                            "type": "text",
-                            "attr": "ip",
-                            "title": "IP address",
-                            "width": "20%",
-                            "readOnly": true
-                        },
-                        {
-                            "type": "number",
-                            "attr": "port",
-                            "title": "Port",
-                            "width": "10%",
-                            "readOnly": true
-                        },
-                        {
-                            "type": "text",
-                            "attr": "firmware",
-                            "title": "Firmware",
-                            "width": "20%",
-                            "readOnly": true
-                        },
-                        {
-                            "type": "text",
-                            "attr": "mac",
-                            "title": "MAC address",
-                            "width": "20%",
-                            "readOnly": true
-                        },
-                        {
-                            "type": "text",
-                            "attr": "name",
-                            "title": "Name",
-                            "width": "15%",
-                            "readOnly": true
-                        },
-                        {
-                            "type": "text",
-                            "attr": "method",
-                            "title": "Found by",
-                            "width": "15%",
-                            "readOnly": true
-                        }
-                    ],
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 12,
-                    "lg": 12,
-                    "xl": 12
-                },
-                "discoveredHint": {
-                    "type": "staticText",
-                    "text": "IP address and port of the station were taken over (with several stations: the configured one if found, otherwise the first). Save to keep them.",
-                    "hidden": "!(data.discovered_stations || []).length",
-                    "xs": 12,
-                    "sm": 12,
-                    "md": 12,
-                    "lg": 12,
-                    "xl": 12
                 },
                 "ws_getfirmware": {
                     "newLine": true,
@@ -484,7 +400,7 @@
                 "fieldOverview": {
                     "newLine": true,
                     "type": "custom",
-                    "url": "custom/customComponents.js?v=c84488b2cd",
+                    "url": "custom/customComponents.js?v=737546f670",
                     "name": "ConfigCustomSainlogicSet/Components/FieldOverview",
                     "guiApi": 2,
                     "bundlerType": "module",

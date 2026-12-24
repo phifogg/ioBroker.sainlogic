@@ -58,3 +58,21 @@ export interface FieldConfig {
     field_table?: FieldTableRow[];
     custom_fields?: CustomFieldRow[];
 }
+
+/** station found by the message `discoverStations`, see Station in lib/discovery.js */
+export interface DiscoveredStation {
+    ip: string;
+    port: number;
+    firmware: string;
+    mac: string;
+    name: string;
+    /** 'broadcast', 'scan' or 'broadcast, scan' */
+    method: string;
+}
+
+/** the part of the adapter config (native) the station search reads and writes */
+export interface SchedulerConfig {
+    ws_address?: string;
+    ws_port?: number | string;
+    discover_subnet?: string;
+}

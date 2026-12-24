@@ -411,29 +411,54 @@ describe('discovery', () => {
             },
         ];
 
-        it('takes the first station and lists all', async () => {
+        it('lists all stations for the dialog', async () => {
             const { adapter, discoverStub } = createAdapter(stations);
-            const response = await send(adapter, { subnet: '192.168.3.0/24', port: 45000, address: '' });
+            const response = await send(adapter, { subnet: '192.168.3.0/24', port: 45000 });
             expect(discoverStub.firstCall.args[0]).to.include({ subnet: '192.168.3.0/24', port: 45000 });
-            expect(response.native.ws_address).to.equal('192.168.3.20');
-            expect(response.native.ws_port).to.equal(45000);
-            expect(response.native.discovered_stations).to.deep.equal([
-                { ip: '192.168.3.20', port: 45000, firmware: 'GW1000_V1.7.0', mac: '', name: '', method: 'scan' },
-                {
-                    ip: '192.168.3.126',
-                    port: 45000,
-                    firmware: 'EasyWeatherV1.7.6',
-                    mac: 'AA',
-                    name: 'Home',
-                    method: 'broadcast, scan',
-                },
-            ]);
+            expect(response).to.deep.equal({
+                stations: [
+                    { ip: '192.168.3.20', port: 45000, firmware: 'GW1000_V1.7.0', mac: '', name: '', method: 'scan' },
+                    {
+                        ip: '192.168.3.126',
+                        port: 45000,
+                        firmware: 'EasyWeatherV1.7.6',
+                        mac: 'AA',
+                        name: 'Home',
+                        method: 'broadcast, scan',
+                    },
+                ],
+            });
         });
 
-        it('keeps the configured station if it was found again', async () => {
-            const { adapter } = createAdapter(stations);
-            const response = await send(adapter, { subnet: '', port: 45000, address: '192.168.3.126' });
-            expect(response.native.ws_address).to.equal('192.168.3.126');
+        it('answers getLocalSubnets with the networks of the host', async () => {
+            const localSubnets = sinon.stub().returns(['192.168.5.0/24']);
+            class MockAdapter {
+                constructor(options) {
+                    this.config = {};
+                    this.log = { debug: sinon.stub(), info: sinon.stub(), warn: sinon.stub(), error: sinon.stub() };
+                    Object.assign(this, options);
+                }
+                on() {}
+            }
+            const create = proxyquire.noCallThru().load('./main', {
+                '@iobroker/adapter-core': { Adapter: MockAdapter },
+                './lib/discovery': { discover: sinon.stub(), localSubnets },
+            });
+            const adapter = create({ name: 'sainlogic' });
+            adapter.sendTo = sinon.stub();
+            await adapter.onMessage({
+                command: 'getLocalSubnets',
+                message: {},
+                from: 'system.adapter.admin.0',
+                callback: { id: 1 },
+            });
+            expect(adapter.sendTo.firstCall.args[2]).to.deep.equal({ subnets: ['192.168.5.0/24'] });
+        });
+
+        it('ignores a subnet that is no text', async () => {
+            const { adapter, discoverStub } = createAdapter(stations);
+            await send(adapter, { subnet: ['10.0.0.1'], port: '45000' });
+            expect(discoverStub.firstCall.args[0]).to.include({ subnet: '', port: 45000 });
         });
 
         it('answers with an error if nothing was found', async () => {
@@ -446,19 +471,26 @@ describe('discovery', () => {
         /** @type {Record<string, any>} */
         const items = require('./admin/jsonConfig.json').items.scheduler.items;
         const ioPackage = require('./io-package.json');
+        const fs = require('node:fs');
 
-        it('has native defaults and sends valid JSON', () => {
+        it('has a native default for the subnet and no stored result list', () => {
             expect(ioPackage.native.discover_subnet).to.equal('');
-            expect(ioPackage.native.discovered_stations).to.deep.equal([]);
-            const evaluate = data => new Function('data', `return \`${items.discoverStations.jsonData}\``)(data);
-            expect(
-                JSON.parse(evaluate({ discover_subnet: '10.0.0.0/24 "x"', ws_port: '', ws_address: '1.2.3.4' })),
-            ).to.deep.equal({
-                subnet: '10.0.0.0/24 "x"',
-                port: 45000,
-                address: '1.2.3.4',
+            expect(ioPackage.native).to.not.have.property('discovered_stations');
+            expect(items).to.not.have.property('discovered_stations');
+            // the subnet is entered in the dialog of the component
+            expect(items).to.not.have.property('discover_subnet');
+        });
+
+        it('shows the search as custom component that sends the subnet and port of the form', () => {
+            expect(items.stationSearch).to.include({
+                type: 'custom',
+                name: 'ConfigCustomSainlogicSet/Components/StationSearch',
             });
-            expect(items.discoverStations.error.noStationFound).to.equal('No weather station found');
+            const source = fs.readFileSync('./src-admin/src/StationSearch.tsx', 'utf8');
+            expect(source).to.include("'discoverStations'");
+            expect(source).to.include("'noStationFound'");
+            expect(source).to.include("'getLocalSubnets'");
+            expect(fs.readFileSync('./src-admin/src/Components.tsx', 'utf8')).to.match(/\bStationSearch\b/);
         });
     });
 });
