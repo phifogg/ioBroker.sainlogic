@@ -16,7 +16,7 @@ const FieldRegistry = require('./lib/fieldregistry');
 const { FieldFilter, FIELD_MODE_TABLE } = require('./lib/fieldfilter');
 const { CustomFields } = require('./lib/customfields');
 const { findObsoleteStates, normalizeCleanupDays, setSelection } = require('./lib/cleanup');
-const { discover } = require('./lib/discovery');
+const { discover, localSubnets } = require('./lib/discovery');
 const { instanceObjects } = require('./io-package.json');
 
 // states created from io-package.json belong to the adapter itself and are never offered for deletion
@@ -468,8 +468,12 @@ class Sainlogic extends utils.Adapter {
                 response = { native: { cleanup_list: await this.deleteObsoleteStates(list, data.days) } };
                 break;
             }
+            case 'getLocalSubnets':
+                // default of the subnet field in the dialog of the station search
+                response = { subnets: localSubnets() };
+                break;
             case 'discoverStations':
-                // "Search weather station" button in the tab 'Scheduler'
+                // "Search weather station" in the tab 'Scheduler' (src-admin/src/StationSearch.tsx)
                 response = await this.discoverStations(data);
                 break;
             default:
@@ -480,11 +484,10 @@ class Sainlogic extends utils.Adapter {
     }
 
     /**
-     * Searches weather stations by broadcast and subnet scan and fills the scheduler address.
-     * A configured address stays if that station was found again, otherwise the first station is taken.
+     * Searches weather stations by broadcast and subnet scan, for the dialog of the scheduler tab.
      *
-     * @param {{ subnet?: unknown, port?: unknown, address?: unknown }} data subnet to scan, port and current address
-     * @returns {Promise<object>} native values for the admin, or an error
+     * @param {{ subnet?: unknown, port?: unknown }} data subnet to scan and TCP port
+     * @returns {Promise<object>} stations found, or an error
      */
     async discoverStations(data) {
         const stations = await discover({
@@ -496,23 +499,18 @@ class Sainlogic extends utils.Adapter {
             `Discovery found ${stations.length} weather station(s)${stations.length ? `: ${stations.map(s => s.ip).join(', ')}` : ''}`,
         );
         if (!stations.length) {
-            // the admin shows the text of the button's error map
+            // the dialog shows its own text for it
             return { error: 'noStationFound' };
         }
-        const selected = stations.find(s => s.ip === data.address) ?? stations[0];
         return {
-            native: {
-                ws_address: selected.ip,
-                ws_port: selected.port,
-                discovered_stations: stations.map(s => ({
-                    ip: s.ip,
-                    port: s.port,
-                    firmware: s.firmware ?? '',
-                    mac: s.mac ?? '',
-                    name: s.name ?? '',
-                    method: s.method,
-                })),
-            },
+            stations: stations.map(s => ({
+                ip: s.ip,
+                port: s.port,
+                firmware: s.firmware ?? '',
+                mac: s.mac ?? '',
+                name: s.name ?? '',
+                method: s.method,
+            })),
         };
     }
 
