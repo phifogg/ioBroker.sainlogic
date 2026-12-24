@@ -39,7 +39,7 @@
     "sainlogic_search_configured": "已配置",
     "sainlogic_search_failed": "搜索失败：%s",
     "sainlogic_search_hint": "选择一个气象站：将填入 IP 地址和端口（双击可直接采用）。保存后生效。",
-    "sainlogic_search_intro": "适配器从 ioBroker 主机查找气象站，只读：在自身网络中广播，并在气象站端口上询问下方子网中的每个地址。\n子网已预填为 ioBroker 主机所在的网络。如果气象站位于其他网络，请输入该网络，例如 192.168.3.0/24。中间的防火墙必须允许到气象站端口（45000）的 TCP，以及用于 MAC 地址和名称的 UDP 端口 46000。\n点击“扫描”，然后选择气象站并采用。",
+    "sainlogic_search_intro": "适配器从 ioBroker 主机查找气象站，只读：在自身网络中广播，并在气象站端口上询问下方子网中的每个地址。\n子网留空则扫描 ioBroker 主机所在的网络。如果气象站位于其他网络，请输入该网络，例如 192.168.1.0/24。中间的防火墙必须允许到气象站端口（45000）的 TCP，以及用于 MAC 地址和名称的 UDP 端口 46000。\n点击“扫描”，然后选择气象站并采用。",
     "sainlogic_search_none": "未找到气象站",
     "sainlogic_search_not_alive": "实例必须正在运行",
     "sainlogic_search_running": "正在搜索，需要几秒钟…",

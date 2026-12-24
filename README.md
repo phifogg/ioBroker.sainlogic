@@ -100,9 +100,9 @@ The button 'Search weather station' (the instance must be running) looks for sta
 - **Broadcast**: a UDP broadcast to port 46000 (`CMD_BROADCAST`). Stations that support it answer with IP, port, MAC address and name (tested with EasyWeather V1.7.6). Broadcasts only reach the network of the ioBroker host, and not every firmware answers them.
 - **Scan**: a TCP connection to every address of the subnet on the configured port, asking for the firmware. This also works across routers. Stations found this way are then asked directly (UDP port 46000) for MAC address and name.
 
-The button opens a dialog with short instructions. 'Subnet to scan' is set to the networks of the ioBroker host (or to the subnet of the last search); the search starts with the button 'Scan'. If the station is in another network, enter it, e.g. `192.168.3.0/24`; several entries separated by commas and single addresses are possible, at most 1024 addresses. A firewall between the networks must allow TCP to the station port (45000), and UDP port 46000 in both directions for MAC address and name.
+The button opens a dialog with short instructions; the search starts with the button 'Scan'. Leave 'Subnet to scan' empty to scan the networks of the ioBroker host. If the station is in another network, enter it, e.g. `192.168.1.0/24`; several entries separated by commas and single addresses are possible, at most 1024 addresses. A firewall between the networks must allow TCP to the station port (45000), and UDP port 46000 in both directions for MAC address and name.
 
-The stations found are shown in a dialog with IP address, port, firmware, MAC address and name. Select one and click 'Use' (or double-click it) to fill in IP address and port; the subnet is kept for the next search. Save to keep them.
+The stations found are shown in a dialog with IP address, port, firmware, MAC address and name. Select one and click 'Use' (or double-click it) to fill in IP address and port. Save to keep them.
 
 The scheduler will start and connect to the weather station after the first interval time. You should see message in the log like 'Scheduler pulling for new data'. If you set the log mode to debug you will also see the data strings received.
 

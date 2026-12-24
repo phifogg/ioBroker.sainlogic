@@ -39,7 +39,7 @@
     "sainlogic_search_configured": "ingesteld",
     "sainlogic_search_failed": "Zoeken mislukt: %s",
     "sainlogic_search_hint": "Kies een station: IP-adres en poort worden ingevuld (dubbelklik neemt het direct over). Sla op om ze te behouden.",
-    "sainlogic_search_intro": "De adapter zoekt weerstations vanaf de ioBroker-host, alleen-lezen: via broadcast in het eigen netwerk en door elk adres van het subnet hieronder op de stationspoort te bevragen.\nHet subnet is vooraf ingevuld met de netwerken van de ioBroker-host. Staat het station in een ander netwerk, vul dat dan in, bijv. 192.168.3.0/24. Een firewall ertussen moet TCP naar de stationspoort (45000) toestaan, en UDP-poort 46000 voor MAC-adres en naam.\nKlik op 'Scannen', kies dan het station en neem het over.",
+    "sainlogic_search_intro": "De adapter zoekt weerstations vanaf de ioBroker-host, alleen-lezen: via broadcast in het eigen netwerk en door elk adres van het subnet hieronder op de stationspoort te bevragen.\nLaat het subnet leeg om de netwerken van de ioBroker-host te scannen. Staat het station in een ander netwerk, vul dat dan in, bijv. 192.168.1.0/24. Een firewall ertussen moet TCP naar de stationspoort (45000) toestaan, en UDP-poort 46000 voor MAC-adres en naam.\nKlik op 'Scannen', kies dan het station en neem het over.",
     "sainlogic_search_none": "Geen weerstation gevonden",
     "sainlogic_search_not_alive": "De instantie moet actief zijn",
     "sainlogic_search_running": "Bezig met zoeken, dit duurt enkele seconden…",

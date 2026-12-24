@@ -39,7 +39,7 @@
     "sainlogic_search_configured": "configurée",
     "sainlogic_search_failed": "Échec de la recherche : %s",
     "sainlogic_search_hint": "Sélectionnez une station : l'adresse IP et le port sont renseignés (un double-clic l'utilise directement). Enregistrez pour les conserver.",
-    "sainlogic_search_intro": "L'adaptateur recherche les stations météo depuis l'hôte ioBroker, en lecture seule : par broadcast dans son propre réseau et en interrogeant chaque adresse du sous-réseau ci-dessous sur le port de la station.\nLe sous-réseau est prérempli avec les réseaux de l'hôte ioBroker. Si la station est dans un autre réseau, saisissez-le, par ex. 192.168.3.0/24. Un pare-feu intermédiaire doit autoriser TCP vers le port de la station (45000) et le port UDP 46000 pour l'adresse MAC et le nom.\nCliquez sur « Analyser », puis sélectionnez la station et cliquez sur « Utiliser ».",
+    "sainlogic_search_intro": "L'adaptateur recherche les stations météo depuis l'hôte ioBroker, en lecture seule : par broadcast dans son propre réseau et en interrogeant chaque adresse du sous-réseau ci-dessous sur le port de la station.\nLaissez le sous-réseau vide pour analyser les réseaux de l'hôte ioBroker. Si la station est dans un autre réseau, saisissez-le, par ex. 192.168.1.0/24. Un pare-feu intermédiaire doit autoriser TCP vers le port de la station (45000) et le port UDP 46000 pour l'adresse MAC et le nom.\nCliquez sur « Analyser », puis sélectionnez la station et cliquez sur « Utiliser ».",
     "sainlogic_search_none": "Aucune station météo trouvée",
     "sainlogic_search_not_alive": "L'instance doit être en cours d'exécution",
     "sainlogic_search_running": "Recherche en cours, cela prend quelques secondes…",

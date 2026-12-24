@@ -39,7 +39,7 @@
     "sainlogic_search_configured": "configurata",
     "sainlogic_search_failed": "Ricerca non riuscita: %s",
     "sainlogic_search_hint": "Seleziona una stazione: indirizzo IP e porta vengono inseriti (un doppio clic la applica subito). Salva per mantenerli.",
-    "sainlogic_search_intro": "L'adattatore cerca le stazioni meteo dall'host ioBroker, in sola lettura: tramite broadcast nella propria rete e interrogando ogni indirizzo della sottorete qui sotto sulla porta della stazione.\nLa sottorete è precompilata con le reti dell'host ioBroker. Se la stazione si trova in un'altra rete, inseriscila, ad es. 192.168.3.0/24. Un firewall intermedio deve consentire TCP verso la porta della stazione (45000) e la porta UDP 46000 per indirizzo MAC e nome.\nFai clic su 'Scansiona', poi seleziona la stazione e applicala.",
+    "sainlogic_search_intro": "L'adattatore cerca le stazioni meteo dall'host ioBroker, in sola lettura: tramite broadcast nella propria rete e interrogando ogni indirizzo della sottorete qui sotto sulla porta della stazione.\nLascia vuota la sottorete per scansionare le reti dell'host ioBroker. Se la stazione si trova in un'altra rete, inseriscila, ad es. 192.168.1.0/24. Un firewall intermedio deve consentire TCP verso la porta della stazione (45000) e la porta UDP 46000 per indirizzo MAC e nome.\nFai clic su 'Scansiona', poi seleziona la stazione e applicala.",
     "sainlogic_search_none": "Nessuna stazione meteo trovata",
     "sainlogic_search_not_alive": "L'istanza deve essere in esecuzione",
     "sainlogic_search_running": "Ricerca in corso, richiede alcuni secondi…",
