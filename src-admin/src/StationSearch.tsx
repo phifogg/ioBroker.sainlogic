@@ -28,7 +28,7 @@ import type { DiscoveredStation, SchedulerConfig } from './types';
 
 interface StationSearchState extends ConfigGenericState {
     open: boolean;
-    /** the dialog asks the instance for the default subnet */
+    /** the dialog checks whether the instance is running */
     loading: boolean;
     /** subnet to scan as typed in the dialog */
     subnet: string;
@@ -45,8 +45,8 @@ function t(word: string, ...args: (string | number)[]): string {
 }
 
 /**
- * Button "Search weather station" of the scheduler tab. It opens a dialog with instructions and the subnet
- * to scan (the last one, `discover_subnet`, or the networks of the ioBroker host). The button "Scan" asks the
+ * Button "Search weather station" of the scheduler tab. It opens a dialog with instructions and an empty field
+ * for the subnet to scan (empty: the networks of the ioBroker host). The button "Scan" asks the
  * instance (message `discoverStations`, see lib/discovery.js) and lists the stations found; the selected one
  * fills in IP address and port.
  */
@@ -75,26 +75,15 @@ export default class StationSearch extends ConfigGeneric<ConfigGenericProps, Sta
     }
 
     private async open(): Promise<void> {
-        // the search starts with the button in the dialog only
-        const saved = (this.config.discover_subnet ?? '').trim();
-        this.setState({ open: true, subnet: saved, stations: null, selected: '', error: '', loading: true });
-        const socket = this.props.oContext.socket;
+        // the field starts empty (placeholder only), the search starts with the button in the dialog only
+        this.setState({ open: true, subnet: '', stations: null, selected: '', error: '', loading: true });
         try {
-            const alive = await socket.getState(`system.adapter.${this.instance}.alive`);
+            const alive = await this.props.oContext.socket.getState(`system.adapter.${this.instance}.alive`);
             if (!alive?.val) {
-                this.setState({ loading: false, error: t('search_not_alive') });
-                return;
-            }
-            if (!saved) {
-                // default: the networks of the ioBroker host, as the adapter sees them
-                const response = (await socket.sendTo(this.instance, 'getLocalSubnets', {})) as
-                    { subnets?: string[] } | string | undefined;
-                const subnets = typeof response === 'object' && Array.isArray(response.subnets) ? response.subnets : [];
-                // the user may have typed already
-                this.setState(state => ({ subnet: state.subnet || subnets.join(', ') }));
+                this.setState({ error: t('search_not_alive') });
             }
         } catch {
-            // the field stays empty: the adapter scans the networks of the host then
+            // the search reports it again
         }
         this.setState({ loading: false });
     }
@@ -137,7 +126,6 @@ export default class StationSearch extends ConfigGeneric<ConfigGenericProps, Sta
 
     private async takeOver(ip: string): Promise<void> {
         const station = this.state.stations?.find(s => s.ip === ip);
-        const subnet = this.state.subnet.trim();
         this.setState({ open: false });
         if (!station) {
             return;
@@ -150,9 +138,6 @@ export default class StationSearch extends ConfigGeneric<ConfigGenericProps, Sta
         }
         if (Number(config.ws_port) !== station.port) {
             changes.push(['ws_port', station.port]);
-        }
-        if ((config.discover_subnet ?? '') !== subnet) {
-            changes.push(['discover_subnet', subnet]);
         }
         for (const [attr, value] of changes) {
             await this.onChangeAsync(attr, value);
@@ -258,7 +243,7 @@ export default class StationSearch extends ConfigGeneric<ConfigGenericProps, Sta
                             size="small"
                             variant="standard"
                             label={t('search_subnet')}
-                            placeholder="192.168.3.0/24"
+                            placeholder="192.168.1.0/24"
                             helperText={t('search_subnet_help')}
                             value={subnet}
                             disabled={running || loading}

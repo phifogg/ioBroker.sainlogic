@@ -16,7 +16,7 @@ const {
     discover,
 } = require('./lib/discovery');
 
-/** Answer of the station at 192.168.3.126 to CMD_READ_FIRMWARE_VERSION, recorded on 2026-12-24 */
+/** Answer of an EasyWeather V1.7.6 station to CMD_READ_FIRMWARE_VERSION, recorded on 2026-12-24 */
 const FIRMWARE_ANSWER = Buffer.from('ffff501511456173795765617468657256312e372e36', 'hex');
 
 /** Answer of the same station to CMD_BROADCAST, recorded on 2026-12-24 */
@@ -37,7 +37,7 @@ const BROADCAST_ANSWER = Buffer.from(
  */
 function broadcastAnswer({
     mac = [0x48, 0x3f, 0xda, 0x01, 0x02, 0x03],
-    ip = [192, 168, 3, 126],
+    ip = [192, 168, 1, 126],
     port = 45000,
     name = 'Home',
 } = {}) {
@@ -94,7 +94,7 @@ describe('discovery', () => {
     describe('parseBroadcastResponse', () => {
         it('reads MAC, IP, port and SSID', () => {
             expect(parseBroadcastResponse(broadcastAnswer())).to.deep.equal({
-                ip: '192.168.3.126',
+                ip: '192.168.1.126',
                 port: 45000,
                 mac: '48:3F:DA:01:02:03',
                 name: 'Home',
@@ -142,11 +142,11 @@ describe('discovery', () => {
 
     describe('parseSubnets', () => {
         it('expands CIDR ranges without network and broadcast address', () => {
-            const { hosts, broadcasts } = parseSubnets('192.168.3.126/24');
+            const { hosts, broadcasts } = parseSubnets('192.168.1.126/24');
             expect(hosts).to.have.length(254);
-            expect(hosts[0]).to.equal('192.168.3.1');
-            expect(hosts.at(-1)).to.equal('192.168.3.254');
-            expect(broadcasts).to.deep.equal(['192.168.3.255']);
+            expect(hosts[0]).to.equal('192.168.1.1');
+            expect(hosts.at(-1)).to.equal('192.168.1.254');
+            expect(broadcasts).to.deep.equal(['192.168.1.255']);
         });
 
         it('accepts single addresses and lists', () => {
@@ -160,9 +160,9 @@ describe('discovery', () => {
         it('rejects invalid input and too large ranges', () => {
             for (const input of [
                 '192.168.3',
-                '192.168.3.256',
-                '192.168.3.0/33',
-                '192.168.3.0/a',
+                '192.168.1.256',
+                '192.168.1.0/33',
+                '192.168.1.0/a',
                 'host.lan',
                 '1.2.3.4/24/1',
             ]) {
@@ -190,12 +190,12 @@ describe('discovery', () => {
                     ],
                     eth0: [
                         {
-                            address: '192.168.3.10',
+                            address: '192.168.1.10',
                             netmask: '255.255.255.0',
                             family: 'IPv4',
                             mac: '',
                             internal: false,
-                            cidr: '192.168.3.10/24',
+                            cidr: '192.168.1.10/24',
                         },
                         {
                             address: 'fe80::1',
@@ -228,7 +228,7 @@ describe('discovery', () => {
                         },
                     ],
                 }),
-            ).to.deep.equal(['192.168.3.0/24', '10.1.4.0/22']);
+            ).to.deep.equal(['192.168.1.0/24', '10.1.4.0/22']);
         });
     });
 
@@ -270,12 +270,12 @@ describe('discovery', () => {
             const { socket, port } = await fakeUdpStation([
                 broadcastAnswer(),
                 broadcastAnswer(),
-                broadcastAnswer({ mac: [1, 2, 3, 4, 5, 6], ip: [192, 168, 3, 127] }),
+                broadcastAnswer({ mac: [1, 2, 3, 4, 5, 6], ip: [192, 168, 1, 127] }),
                 Buffer.from('garbage'),
             ]);
             try {
                 const found = await broadcast({ targets: ['127.0.0.1'], port, timeoutMs: 200 });
-                expect(found.map(s => s.ip)).to.deep.equal(['192.168.3.126', '192.168.3.127']);
+                expect(found.map(s => s.ip)).to.deep.equal(['192.168.1.126', '192.168.1.127']);
             } finally {
                 socket.close();
             }
@@ -400,9 +400,9 @@ describe('discovery', () => {
         }
 
         const stations = [
-            { ip: '192.168.3.20', port: 45000, firmware: 'GW1000_V1.7.0', method: 'scan' },
+            { ip: '192.168.1.20', port: 45000, firmware: 'GW1000_V1.7.0', method: 'scan' },
             {
-                ip: '192.168.3.126',
+                ip: '192.168.1.126',
                 port: 45000,
                 firmware: 'EasyWeatherV1.7.6',
                 mac: 'AA',
@@ -413,13 +413,13 @@ describe('discovery', () => {
 
         it('lists all stations for the dialog', async () => {
             const { adapter, discoverStub } = createAdapter(stations);
-            const response = await send(adapter, { subnet: '192.168.3.0/24', port: 45000 });
-            expect(discoverStub.firstCall.args[0]).to.include({ subnet: '192.168.3.0/24', port: 45000 });
+            const response = await send(adapter, { subnet: '192.168.1.0/24', port: 45000 });
+            expect(discoverStub.firstCall.args[0]).to.include({ subnet: '192.168.1.0/24', port: 45000 });
             expect(response).to.deep.equal({
                 stations: [
-                    { ip: '192.168.3.20', port: 45000, firmware: 'GW1000_V1.7.0', mac: '', name: '', method: 'scan' },
+                    { ip: '192.168.1.20', port: 45000, firmware: 'GW1000_V1.7.0', mac: '', name: '', method: 'scan' },
                     {
-                        ip: '192.168.3.126',
+                        ip: '192.168.1.126',
                         port: 45000,
                         firmware: 'EasyWeatherV1.7.6',
                         mac: 'AA',
@@ -428,31 +428,6 @@ describe('discovery', () => {
                     },
                 ],
             });
-        });
-
-        it('answers getLocalSubnets with the networks of the host', async () => {
-            const localSubnets = sinon.stub().returns(['192.168.5.0/24']);
-            class MockAdapter {
-                constructor(options) {
-                    this.config = {};
-                    this.log = { debug: sinon.stub(), info: sinon.stub(), warn: sinon.stub(), error: sinon.stub() };
-                    Object.assign(this, options);
-                }
-                on() {}
-            }
-            const create = proxyquire.noCallThru().load('./main', {
-                '@iobroker/adapter-core': { Adapter: MockAdapter },
-                './lib/discovery': { discover: sinon.stub(), localSubnets },
-            });
-            const adapter = create({ name: 'sainlogic' });
-            adapter.sendTo = sinon.stub();
-            await adapter.onMessage({
-                command: 'getLocalSubnets',
-                message: {},
-                from: 'system.adapter.admin.0',
-                callback: { id: 1 },
-            });
-            expect(adapter.sendTo.firstCall.args[2]).to.deep.equal({ subnets: ['192.168.5.0/24'] });
         });
 
         it('ignores a subnet that is no text', async () => {
@@ -473,8 +448,8 @@ describe('discovery', () => {
         const ioPackage = require('./io-package.json');
         const fs = require('node:fs');
 
-        it('has a native default for the subnet and no stored result list', () => {
-            expect(ioPackage.native.discover_subnet).to.equal('');
+        it('stores neither the subnet nor the result list', () => {
+            expect(ioPackage.native).to.not.have.property('discover_subnet');
             expect(ioPackage.native).to.not.have.property('discovered_stations');
             expect(items).to.not.have.property('discovered_stations');
             // the subnet is entered in the dialog of the component
@@ -489,7 +464,6 @@ describe('discovery', () => {
             const source = fs.readFileSync('./src-admin/src/StationSearch.tsx', 'utf8');
             expect(source).to.include("'discoverStations'");
             expect(source).to.include("'noStationFound'");
-            expect(source).to.include("'getLocalSubnets'");
             expect(fs.readFileSync('./src-admin/src/Components.tsx', 'utf8')).to.match(/\bStationSearch\b/);
         });
     });

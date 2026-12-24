@@ -74,5 +74,4 @@ export interface DiscoveredStation {
 export interface SchedulerConfig {
     ws_address?: string;
     ws_port?: number | string;
-    discover_subnet?: string;
 }

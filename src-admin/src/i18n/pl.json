@@ -39,7 +39,7 @@
     "sainlogic_search_configured": "skonfigurowana",
     "sainlogic_search_failed": "Wyszukiwanie nie powiodło się: %s",
     "sainlogic_search_hint": "Wybierz stację: adres IP i port zostaną wpisane (dwukrotne kliknięcie od razu jej używa). Zapisz, aby je zachować.",
-    "sainlogic_search_intro": "Adapter szuka stacji pogodowych z hosta ioBroker, tylko do odczytu: przez broadcast we własnej sieci i odpytując każdy adres podsieci poniżej na porcie stacji.\nPodsieć jest wstępnie ustawiona na sieci hosta ioBroker. Jeśli stacja jest w innej sieci, wpisz ją, np. 192.168.3.0/24. Zapora pomiędzy musi przepuszczać TCP do portu stacji (45000) oraz port UDP 46000 dla adresu MAC i nazwy.\nKliknij „Skanuj”, następnie wybierz stację i kliknij „Użyj”.",
+    "sainlogic_search_intro": "Adapter szuka stacji pogodowych z hosta ioBroker, tylko do odczytu: przez broadcast we własnej sieci i odpytując każdy adres podsieci poniżej na porcie stacji.\nPozostaw podsieć pustą, aby przeskanować sieci hosta ioBroker. Jeśli stacja jest w innej sieci, wpisz ją, np. 192.168.1.0/24. Zapora pomiędzy musi przepuszczać TCP do portu stacji (45000) oraz port UDP 46000 dla adresu MAC i nazwy.\nKliknij „Skanuj”, następnie wybierz stację i kliknij „Użyj”.",
     "sainlogic_search_none": "Nie znaleziono stacji pogodowej",
     "sainlogic_search_not_alive": "Instancja musi działać",
     "sainlogic_search_running": "Wyszukiwanie, trwa to kilka sekund…",

@@ -16,7 +16,7 @@ const FieldRegistry = require('./lib/fieldregistry');
 const { FieldFilter, FIELD_MODE_TABLE } = require('./lib/fieldfilter');
 const { CustomFields } = require('./lib/customfields');
 const { findObsoleteStates, normalizeCleanupDays, setSelection } = require('./lib/cleanup');
-const { discover, localSubnets } = require('./lib/discovery');
+const { discover } = require('./lib/discovery');
 const { instanceObjects } = require('./io-package.json');
 
 // states created from io-package.json belong to the adapter itself and are never offered for deletion
@@ -468,10 +468,6 @@ class Sainlogic extends utils.Adapter {
                 response = { native: { cleanup_list: await this.deleteObsoleteStates(list, data.days) } };
                 break;
             }
-            case 'getLocalSubnets':
-                // default of the subnet field in the dialog of the station search
-                response = { subnets: localSubnets() };
-                break;
             case 'discoverStations':
                 // "Search weather station" in the tab 'Scheduler' (src-admin/src/StationSearch.tsx)
                 response = await this.discoverStations(data);
