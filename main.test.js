@@ -172,6 +172,16 @@ describe('ioBroker.sainlogic', () => {
             expect(extracted['weather.current.3.soil_ec_hum']).to.equal('38');
         });
 
+        it('keeps winddir and its 10 minute average apart (#291)', () => {
+            for (const protocol of [PROT_WU, PROT_EW]) {
+                const listener = new Listener('', 45000, '/update', protocol, '', createMockAdapter());
+                const extracted = listener.extract_values({ winddir: '28', winddir_avg10m: '38' });
+
+                expect(extracted['weather.current.winddir']).to.equal('28');
+                expect(extracted['weather.current.winddir_avg10m']).to.equal('38');
+            }
+        });
+
         it('forwards without leaking last_listener_update and handles invalid forward URLs safely', () => {
             const gotStub = sinon.stub().resolves({ requestUrl: 'https://example.com', body: 'ok' });
             const ProxyListener = proxyquire('./lib/listener', {

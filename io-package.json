@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "sainlogic",
-    "version": "2.2.0",
+    "version": "2.2.1-alpha.0",
     "news": {
       "2.2.0": {
         "en": "Tab 'Scheduler Settings': new button 'Search weather station' finds stations by UDP broadcast and by scanning a subnet, also in another network than ioBroker; select one in a dialog to fill in IP address and port (#26)",
