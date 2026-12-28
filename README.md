@@ -165,7 +165,7 @@ Station does not answer to scheduler commands, so only listener mode is supporte
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 2.3.0 (2026-12-28)
 - Fixed: the 10 minute average of the wind direction (`winddir_avg10m`, sent by Ecowitt gateways) overwrote the current wind direction and falsified `windheading`; it is stored in its own state `weather.current.winddir_avg10m` now (#291)
 - New sensor WN38 (black globe thermometer): `weather.current.bgt`, `weather.current.wbgt` and `weather.info.bgtbatt` (#291)
 - Fixed: all channels of the leaf wetness sensor WN35 were written to `weather.current.leafwetness`; each channel has its own state `weather.current.<n>.leafwetness` now, the old state is no longer updated for these sensors and is offered in the tab 'Cleanup'. New: battery `weather.info.<n>.leaf_batt` (#291)
@@ -196,10 +196,6 @@ Station does not answer to scheduler commands, so only listener mode is supporte
 - Display unit mph now uses the exact factor 1.60934 like the listener conversion
 - (@GermanBluefox) The used listener port is reported to js-controller 8, which warns when a port is used twice
 - Removed the unmaintained `expr-eval` dependency (security alerts without a fix); unit conversions are plain functions now
-
-### 1.6.1 (2026-12-04)
-- Removed empty min/max limits stored by 1.3.0 (e.g. `soilad`), which caused "greater than max null" warnings on every update (#395)
-- Raised the solar radiation plausibility limit to 250000 lx so real readings above 200000 lx are accepted; the saturated value 300000 lx is still rejected (#395)
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
