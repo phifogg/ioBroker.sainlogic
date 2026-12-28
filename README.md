@@ -165,6 +165,9 @@ Station does not answer to scheduler commands, so only listener mode is supporte
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- (@dfuhfggf33-web) Solar radiation keeps 2 decimals when converting between lx and W/m²: small values at dawn and dusk are no longer shown as 0, values in lx now have decimals (#281)
+
 ### 2.3.0 (2026-12-28)
 - Fixed: the 10 minute average of the wind direction (`winddir_avg10m`, sent by Ecowitt gateways) overwrote the current wind direction and falsified `windheading`; it is stored in its own state `weather.current.winddir_avg10m` now (#291)
 - New sensor WN38 (black globe thermometer): `weather.current.bgt`, `weather.current.wbgt` and `weather.info.bgtbatt` (#291)
