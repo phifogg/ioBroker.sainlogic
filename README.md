@@ -165,6 +165,9 @@ Station does not answer to scheduler commands, so only listener mode is supporte
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- Fixed: the 10 minute average of the wind direction (`winddir_avg10m`, sent by Ecowitt gateways) overwrote the current wind direction and falsified `windheading`; it is stored in its own state `weather.current.winddir_avg10m` now (#291)
+
 ### 2.2.0 (2026-12-24)
 - Tab 'Scheduler Settings': new button 'Search weather station' finds stations by UDP broadcast and by scanning a subnet, also in another network than ioBroker; select one in a dialog to fill in IP address and port (#26)
 
