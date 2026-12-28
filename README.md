@@ -167,6 +167,9 @@ Station does not answer to scheduler commands, so only listener mode is supporte
 -->
 ### **WORK IN PROGRESS**
 - Fixed: the 10 minute average of the wind direction (`winddir_avg10m`, sent by Ecowitt gateways) overwrote the current wind direction and falsified `windheading`; it is stored in its own state `weather.current.winddir_avg10m` now (#291)
+- New sensor WN38 (black globe thermometer): `weather.current.bgt`, `weather.current.wbgt` and `weather.info.bgtbatt` (#291)
+- Fixed: all channels of the leaf wetness sensor WN35 were written to `weather.current.leafwetness`; each channel has its own state `weather.current.<n>.leafwetness` now, the old state is no longer updated for these sensors and is offered in the tab 'Cleanup'. New: battery `weather.info.<n>.leaf_batt` (#291)
+- Fixed: `weather.info.wh57batt` is a battery level from 0 to 5, not a voltage (#291)
 
 ### 2.2.0 (2026-12-24)
 - Tab 'Scheduler Settings': new button 'Search weather station' finds stations by UDP broadcast and by scanning a subnet, also in another network than ioBroker; select one in a dialog to fill in IP address and port (#26)

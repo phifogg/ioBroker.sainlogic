@@ -182,6 +182,43 @@ describe('ioBroker.sainlogic', () => {
             }
         });
 
+        it('extracts WN38, WN35 and WH57 values (#291)', () => {
+            for (const protocol of [PROT_WU, PROT_EW]) {
+                const listener = new Listener('', 45000, '/update', protocol, '', createMockAdapter());
+                const extracted = listener.extract_values({
+                    bgt: '46.04',
+                    wbgt: '45.14',
+                    bgtbatt: '1.70',
+                    leafwetness_ch1: '10',
+                    leafwetness_ch2: '20',
+                    leaf_batt1: '1.5',
+                    leaf_batt2: '1.6',
+                    wh57batt: '5',
+                });
+
+                expect(extracted).to.deep.equal({
+                    'weather.current.bgt': 7.8,
+                    'weather.current.wbgt': 7.3,
+                    'weather.info.bgtbatt': '1.70',
+                    'weather.current.1.leafwetness': '10',
+                    'weather.current.2.leafwetness': '20',
+                    'weather.info.1.leaf_batt': '1.5',
+                    'weather.info.2.leaf_batt': '1.6',
+                    'weather.info.wh57batt': '5',
+                });
+            }
+        });
+
+        it('keeps the state of leaf wetness without channel number', () => {
+            const listener = new Listener('', 45000, '/update', PROT_WU, '', createMockAdapter());
+            const extracted = listener.extract_values({ leafwetness: '10', leafwetness2: '20' });
+
+            expect(extracted).to.deep.equal({
+                'weather.current.leafwetness': '10',
+                'weather.current.2.leafwetness': '20',
+            });
+        });
+
         it('forwards without leaking last_listener_update and handles invalid forward URLs safely', () => {
             const gotStub = sinon.stub().resolves({ requestUrl: 'https://example.com', body: 'ok' });
             const ProxyListener = proxyquire('./lib/listener', {
