@@ -17,6 +17,7 @@ const { FieldFilter, FIELD_MODE_TABLE } = require('./lib/fieldfilter');
 const { CustomFields } = require('./lib/customfields');
 const { findObsoleteStates, normalizeCleanupDays, setSelection } = require('./lib/cleanup');
 const { discover } = require('./lib/discovery');
+const { Watchdog } = require('./lib/watchdog');
 const { instanceObjects } = require('./io-package.json');
 
 // states created from io-package.json belong to the adapter itself and are never offered for deletion
@@ -231,6 +232,9 @@ class Sainlogic extends utils.Adapter {
                 this.log.warn('Field mode "table" is active, but no field is enabled in the field table');
             }
         }
+
+        this.watchdog = new Watchdog(this.config, this);
+        this.watchdog.start();
 
         if (this.config.scheduler_active == true) {
             this.log.info('Starting Scheduler');
@@ -630,6 +634,7 @@ class Sainlogic extends utils.Adapter {
             if (this.listener) {
                 await this.listener.stop();
             }
+            await this.watchdog?.stop();
             // persist keys received since the last debounced write
             await this.fieldRegistry.save();
             this.log.info('Sainlogic Adapter gracefully shut down...');
