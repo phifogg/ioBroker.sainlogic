@@ -352,6 +352,33 @@ describe('ioBroker.sainlogic', () => {
             expect(verifyStub.secondCall.args[4]).to.equal('O');
         });
 
+        it('writes weather.current.raining from the unconverted rain rate (#92)', () => {
+            const adapter = createSainlogicInstance({ unit_rain: 'in', rain_threshold: 1 });
+            adapter.setStateAsync = sinon.stub().resolves();
+            const verifyStub = sinon.stub(adapter, 'verify_datapoint').resolves();
+            const written = () =>
+                verifyStub.args.filter(args => args[0] === 'weather.current.raining').map(args => args[4]);
+
+            // 2 mm/h are only 0.08 in/h
+            adapter.setStates(new Date(), { 'weather.current.rain': 2 });
+            adapter.setStates(new Date(), { 'weather.current.rain': 0 });
+            adapter.setStates(new Date(), { 'weather.maxvalues.daily.rain': 5, 'weather.current.temp': 5 });
+            expect(written()).to.deep.equal([true, false]);
+        });
+
+        it('creates boolean states with a boolean default', async () => {
+            const adapter = createSainlogicInstance();
+            adapter.getObjectAsync = sinon.stub().resolves(null);
+            adapter.setObjectNotExistsAsync = sinon.stub().resolves();
+            adapter.setStateAsync = sinon.stub().resolves();
+
+            await adapter.verify_datapoint('weather.current.raining', adapter, fieldById('raining'), 'Raining', true);
+
+            const { common } = adapter.setObjectNotExistsAsync.firstCall.args[1];
+            expect(common).to.include({ type: 'boolean', role: 'sensor.rain', def: false, write: false });
+            expect(adapter.setStateAsync.firstCall.args[1]).to.deep.equal({ val: true, ack: true });
+        });
+
         it('converts display units accurately in toDisplayUnit', () => {
             const adapter = createSainlogicInstance({
                 unit_temperature: '°F',

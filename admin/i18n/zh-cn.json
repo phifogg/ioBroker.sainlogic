@@ -1,5 +1,6 @@
 {
     "'Create all known fields' writes every field that is not switched off below, 'Only fields switched on below' writes only switched on fields": "“创建所有已知字段”写入下方未关闭的每个字段，“仅下方已开启的字段”只写入已开启的字段",
+    "'weather.current.raining' is true if the rain rate is above this value. 0: any rain counts. Always in mm/h, regardless of the rain fall unit": "当降雨强度高于此值时,'weather.current.raining' 为 true。0 表示任何降雨都算。始终以 mm/h 为单位,与降雨量单位设置无关",
     "A switched off group is not written, regardless of the switches below. Max and min values are selected in the Scheduler tab.": "关闭的组不会被写入，与下方的开关无关。最大值和最小值在“调度程序”选项卡中选择。",
     "Applies to every reason: recently updated states are not listed": "适用于所有原因：未列出最近更新的状态",
     "Cancel": "取消",
@@ -48,6 +49,7 @@
     "Pressure Unit": "压力单位",
     "Rain (in)": "雨量（in）",
     "Rain Fall Unit": "降雨单位",
+    "Raining above (mm/h)": "降雨判定阈值(mm/h)",
     "Reason": "原因",
     "Received fields": "接收字段",
     "Report a field so that it is built into the adapter": "报告一个字段，以便将其内置到适配器中",

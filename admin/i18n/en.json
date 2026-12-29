@@ -1,5 +1,6 @@
 {
     "'Create all known fields' writes every field that is not switched off below, 'Only fields switched on below' writes only switched on fields": "'Create all known fields' writes every field that is not switched off below, 'Only fields switched on below' writes only switched on fields",
+    "'weather.current.raining' is true if the rain rate is above this value. 0: any rain counts. Always in mm/h, regardless of the rain fall unit": "'weather.current.raining' is true if the rain rate is above this value. 0: any rain counts. Always in mm/h, regardless of the rain fall unit",
     "A switched off group is not written, regardless of the switches below. Max and min values are selected in the Scheduler tab.": "A switched off group is not written, regardless of the switches below. Max and min values are selected in the Scheduler tab.",
     "Applies to every reason: recently updated states are not listed": "Applies to every reason: recently updated states are not listed",
     "Cancel": "Cancel",
@@ -48,6 +49,7 @@
     "Pressure Unit": "Pressure Unit",
     "Rain (in)": "Rain (in)",
     "Rain Fall Unit": "Rain Fall Unit",
+    "Raining above (mm/h)": "Raining above (mm/h)",
     "Reason": "Reason",
     "Received fields": "Received fields",
     "Report a field so that it is built into the adapter": "Report a field so that it is built into the adapter",

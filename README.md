@@ -122,6 +122,10 @@ Choose a time longer than the upload interval of your station. For the scheduler
 
 In the tab 'Unit Settings' you can choose the display unit for rain (mm, in), temperature (°C, °F), pressure (hPa, inHg, mmHg), wind speed (km/h, mph, m/s, knots, fpm) and solar radiation (lx, W/m²). Existing datapoints and their current values are converted when the unit is changed.
 
+### Rain detection
+
+`weather.current.raining` is `true` while the current rain rate (`weather.current.rain` or `weather.current.rain_piezo`) is above the value 'Raining above (mm/h)' in the tab 'Unit Settings', otherwise `false`. By default (0) any rain counts. The state is updated with every rain rate the station sends; if the fields of both rain rates are switched off, it is not updated. It depends on the rate reported by the station, so it can take some time after the first drops and after the end of the rain until it changes.
+
 ### Received fields
 
 The adapter records every field the station sends (listener, scheduler and gateway) in the state `info.fields` as JSON: source (`wunderground`, `ecowitt`, `scheduler`, `gateway`), raw key (e.g. `tempf`, `soilmoisture12`), mapped datapoint (`null` if the adapter does not know the field yet), target states, last value and when it was first/last received. Station credentials (`ID`, `PASSWORD`, `PASSKEY`) are stored without their value. The state is written at most once per minute.
@@ -172,6 +176,7 @@ Station does not answer to scheduler commands, so only listener mode is supporte
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- New state `weather.current.raining`: `true` while the rain rate is above a configurable value (tab 'Unit Settings', by default any rain) (#92)
 - New monitoring: `info.connection` shows whether the station delivers data, and a warning is logged if no data arrives for a configurable time (tab 'Monitoring', 15 minutes by default) (#7)
 - (@dfuhfggf33-web) Solar radiation keeps 2 decimals when converting between lx and W/m²: small values at dawn and dusk are no longer shown as 0, values in lx now have decimals (#281)
 
