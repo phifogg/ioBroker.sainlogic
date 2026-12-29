@@ -211,6 +211,24 @@
                 }
             }
         },
+        "monitoring": {
+            "type": "panel",
+            "label": "Monitoring",
+            "items": {
+                "watchdog_timeout": {
+                    "type": "number",
+                    "label": "Report missing data after (minutes)",
+                    "help": "Logs a warning and sets 'info.connection' to false if the listener, the weather station or the gateway delivers no data for this time. 0 switches the monitoring off",
+                    "default": 15,
+                    "min": 0,
+                    "xs": 12,
+                    "sm": 12,
+                    "md": 8,
+                    "lg": 6,
+                    "xl": 6
+                }
+            }
+        },
         "units": {
             "type": "panel",
             "label": "Unit Settings",

@@ -112,6 +112,12 @@ Values the station reports as "no value" (all bits set, e.g. `0xffff`) are disca
 
 If you use an Ecowitt gateway with WFC01 water timers, enter the IP of the gateway as 'Gateway IP Address' in the 'Scheduler' tab. The gateway is queried in the scheduler interval, so the scheduler must be enabled. Every device is created as channel `gateway.<device id>` with its status, flow and water usage values. The datapoints are read-only.
 
+### Monitoring
+
+The state `info.connection` is `true` while all active sources deliver data: the listener, the weather station and the gateway polled by the scheduler. The instance is shown in green in the admin only then. If a source delivers no data for the time set in the tab 'Monitoring' (15 minutes by default), `info.connection` changes to `false` and a warning with the name of the source is logged once; when data arrives again, this is logged, too.
+
+Choose a time longer than the upload interval of your station. For the scheduler, at least three scheduler intervals are waited. 0 switches the monitoring off: `info.connection` then stays `true` after the first data.
+
 ### Units
 
 In the tab 'Unit Settings' you can choose the display unit for rain (mm, in), temperature (°C, °F), pressure (hPa, inHg, mmHg), wind speed (km/h, mph, m/s, knots, fpm) and solar radiation (lx, W/m²). Existing datapoints and their current values are converted when the unit is changed.
@@ -166,6 +172,7 @@ Station does not answer to scheduler commands, so only listener mode is supporte
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- New monitoring: `info.connection` shows whether the station delivers data, and a warning is logged if no data arrives for a configurable time (tab 'Monitoring', 15 minutes by default) (#7)
 - (@dfuhfggf33-web) Solar radiation keeps 2 decimals when converting between lx and W/m²: small values at dawn and dusk are no longer shown as 0, values in lx now have decimals (#281)
 
 ### 2.3.0 (2026-12-28)
