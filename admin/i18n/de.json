@@ -1,5 +1,6 @@
 {
     "'Create all known fields' writes every field that is not switched off below, 'Only fields switched on below' writes only switched on fields": "„Alle bekannten Felder anlegen“ schreibt jedes Feld, das unten nicht ausgeschaltet ist, „Nur unten eingeschaltete Felder“ schreibt nur eingeschaltete Felder",
+    "'weather.current.raining' is true if the rain rate is above this value. 0: any rain counts. Always in mm/h, regardless of the rain fall unit": "„weather.current.raining“ ist true, wenn die Regenrate über diesem Wert liegt. 0: jeder Regen zählt. Immer in mm/h, unabhängig von der Regeneinheit",
     "A switched off group is not written, regardless of the switches below. Max and min values are selected in the Scheduler tab.": "Eine ausgeschaltete Gruppe wird unabhängig von den Schaltern unten nicht geschrieben. Max- und Min-Werte werden im Tab Scheduler ausgewählt.",
     "Applies to every reason: recently updated states are not listed": "Gilt für alle Gründe: kürzlich aktualisierte Datenpunkte werden nicht angezeigt",
     "Cancel": "Abbrechen",
@@ -48,6 +49,7 @@
     "Pressure Unit": "Druckeinheit",
     "Rain (in)": "Regen (in)",
     "Rain Fall Unit": "Regenfall-Einheit",
+    "Raining above (mm/h)": "Regen ab mehr als (mm/h)",
     "Reason": "Grund",
     "Received fields": "Empfangene Felder",
     "Report a field so that it is built into the adapter": "Feld melden, damit es in den Adapter eingebaut wird",

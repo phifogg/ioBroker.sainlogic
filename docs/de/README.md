@@ -169,7 +169,7 @@ Achtung: Im Modus „Nur unten eingeschaltete Felder“ brauchen auch Scheduler-
 
 Feldmodus bleibt auf **Alle bekannten Felder anlegen**. In der Übersicht die unerwünschten Felder ausschalten, speichern. Optional danach im Tab „Aufräumen“ löschen.
 
-Hinweis: `weather.current.windheading` (Himmelsrichtung) wird aus `winddir` berechnet. Wer `winddir` ausschaltet, bekommt auch keine Himmelsrichtung mehr.
+Hinweis: `weather.current.windheading` (Himmelsrichtung) wird aus `winddir` berechnet. Wer `winddir` ausschaltet, bekommt auch keine Himmelsrichtung mehr. Ebenso wird `weather.current.raining` aus den Regenraten `rain` und `rain_piezo` berechnet.
 
 ### Batterie- und Signalwerte nicht anlegen
 

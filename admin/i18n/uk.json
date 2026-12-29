@@ -1,5 +1,6 @@
 {
     "'Create all known fields' writes every field that is not switched off below, 'Only fields switched on below' writes only switched on fields": "«Створити всі відомі поля» записує кожне поле, не вимкнене нижче, «Лише поля, увімкнені нижче» записує лише увімкнені поля",
+    "'weather.current.raining' is true if the rain rate is above this value. 0: any rain counts. Always in mm/h, regardless of the rain fall unit": "'weather.current.raining' дорівнює true, якщо інтенсивність дощу вища за це значення. 0: враховується будь-який дощ. Завжди в мм/год, незалежно від одиниці опадів",
     "A switched off group is not written, regardless of the switches below. Max and min values are selected in the Scheduler tab.": "Вимкнена група не записується, незалежно від перемикачів нижче. Максимальне та мінімальне значення вибираються на вкладці Планувальник.",
     "Applies to every reason: recently updated states are not listed": "Стосується будь-якої причини: нещодавно оновлені стани не вказані",
     "Cancel": "Скасувати",
@@ -48,6 +49,7 @@
     "Pressure Unit": "Одиниця тиску",
     "Rain (in)": "Дощ (in)",
     "Rain Fall Unit": "Одиниця опадів",
+    "Raining above (mm/h)": "Дощ при значенні понад (мм/год)",
     "Reason": "Причина",
     "Received fields": "Отримані поля",
     "Report a field so that it is built into the adapter": "Повідомити про поле, щоб його вбудували в адаптер",

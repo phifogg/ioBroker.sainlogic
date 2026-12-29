@@ -1,5 +1,6 @@
 {
     "'Create all known fields' writes every field that is not switched off below, 'Only fields switched on below' writes only switched on fields": "« Créer tous les champs connus » écrit chaque champ qui n'est pas désactivé ci-dessous, « Seuls les champs activés ci-dessous » n'écrit que les champs activés",
+    "'weather.current.raining' is true if the rain rate is above this value. 0: any rain counts. Always in mm/h, regardless of the rain fall unit": "« weather.current.raining » est true si l'intensité de pluie dépasse cette valeur. 0 : toute pluie compte. Toujours en mm/h, quelle que soit l'unité de pluie",
     "A switched off group is not written, regardless of the switches below. Max and min values are selected in the Scheduler tab.": "Un groupe désactivé n'est pas écrit, quels que soient les interrupteurs ci-dessous. Les valeurs Max et Min sont sélectionnées dans l'onglet Planificateur.",
     "Applies to every reason: recently updated states are not listed": "S'applique à toutes les raisons : les états récemment mis à jour ne sont pas répertoriés",
     "Cancel": "Annuler",
@@ -48,6 +49,7 @@
     "Pressure Unit": "Unité de pression",
     "Rain (in)": "Pluie (in)",
     "Rain Fall Unit": "Unité de précipitations",
+    "Raining above (mm/h)": "Pluie au-dessus de (mm/h)",
     "Reason": "Raison",
     "Received fields": "Champs reçus",
     "Report a field so that it is built into the adapter": "Signaler un champ afin qu'il soit intégré à l'adaptateur",

@@ -18,6 +18,7 @@ const { CustomFields } = require('./lib/customfields');
 const { findObsoleteStates, normalizeCleanupDays, setSelection } = require('./lib/cleanup');
 const { discover } = require('./lib/discovery');
 const { Watchdog } = require('./lib/watchdog');
+const { isRaining, RAINING_ID } = require('./lib/raining');
 const { instanceObjects } = require('./io-package.json');
 
 // states created from io-package.json belong to the adapter itself and are never offered for deletion
@@ -262,12 +263,12 @@ class Sainlogic extends utils.Adapter {
      * @param {object} _that Adapter reference (kept for backwards compatibility)
      * @param {object} attrdef Attribute definition from DATAFIELDS
      * @param {string} attrname Human-readable attribute name
-     * @param {string | number} value Value to write
+     * @param {string | number | boolean} value Value to write
      */
     async verify_datapoint(obj_id, _that, attrdef, attrname, value) {
         // check target type and type-cast if needed
-        /** @type {string | number} */
-        let default_value = '';
+        /** @type {string | number | boolean} */
+        let default_value = attrdef.type == 'boolean' ? false : '';
         const limits = attrdef.type == 'number' ? this.getDisplayLimits(attrdef) : {};
         if (attrdef.type == 'number') {
             if (value != null) {
@@ -418,6 +419,15 @@ class Sainlogic extends utils.Adapter {
                     });
                 }
             }
+        }
+
+        const raining = isRaining(obj_values, this.config.rain_threshold);
+        const rainingDef = DATAFIELDS.find(def => def.id == 'raining');
+        if (raining != null && rainingDef) {
+            const rainingName = rainingDef.channels?.[0]?.name || rainingDef.id;
+            this.verify_datapoint(RAINING_ID, this, rainingDef, rainingName, raining).catch(err => {
+                this.log.error(`Error updating ${RAINING_ID}: ${err}`);
+            });
         }
     }
 

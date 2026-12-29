@@ -1,5 +1,6 @@
 {
     "'Create all known fields' writes every field that is not switched off below, 'Only fields switched on below' writes only switched on fields": "«Создать все известные поля» записывает каждое поле, не выключенное ниже, «Только поля, включённые ниже» записывает только включённые поля",
+    "'weather.current.raining' is true if the rain rate is above this value. 0: any rain counts. Always in mm/h, regardless of the rain fall unit": "'weather.current.raining' равно true, если интенсивность дождя выше этого значения. 0: учитывается любой дождь. Всегда в мм/ч, независимо от единицы осадков",
     "A switched off group is not written, regardless of the switches below. Max and min values are selected in the Scheduler tab.": "Выключенная группа не записывается, независимо от переключателей ниже. Максимальные и минимальные значения выбираются на вкладке Планировщик.",
     "Applies to every reason: recently updated states are not listed": "Применяется к любой причине: недавно обновленные состояния не отображаются в списке",
     "Cancel": "Отмена",
@@ -48,6 +49,7 @@
     "Pressure Unit": "Единица давления",
     "Rain (in)": "Дождь (in)",
     "Rain Fall Unit": "Единица осадков",
+    "Raining above (mm/h)": "Дождь при значении выше (мм/ч)",
     "Reason": "Причина",
     "Received fields": "Полученные поля",
     "Report a field so that it is built into the adapter": "Сообщить о поле, чтобы оно было встроено в адаптер",

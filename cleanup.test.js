@@ -497,7 +497,9 @@ describe('Admin translations', () => {
     }
     // unit symbols (hPa, W/m², ...) are shown as they are
     const unitSymbols = new Set(
-        Object.values(jsonConfig.items.units.items).flatMap(item => (item.options ?? []).map(option => option.label)),
+        Object.values(jsonConfig.items.units.items).flatMap(item =>
+            'options' in item ? item.options.map(option => option.label) : [],
+        ),
     );
     const texts = new Set([...collect(jsonConfig)].filter(text => !unitSymbols.has(text)));
 
