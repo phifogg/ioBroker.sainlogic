@@ -26,7 +26,7 @@ A **field** is a single value delivered by the station, e.g. the outdoor tempera
 | `wunderground` | Listener: the station calls the adapter regularly and sends the values as URL parameters.                 | `tempf`, `humidity`, `soilmoisture2` |
 | `ecowitt`      | Listener: as above, in Ecowitt format.                                                                    | `tempinf`, `soil_ec3`                |
 | `scheduler`    | Scheduler: the adapter queries the station via TCP in the configured interval, only the selected queries. | `indoortemp`, `solarradiation`       |
-| `gateway`      | The adapter queries the Ecowitt gateway (WFC01 water timer).                                              | `water_temp`, `flow_velocity`        |
+| `gateway`      | The adapter queries the Ecowitt gateway (weather data, WFC01 water timer).                                              | `water_temp`, `flow_velocity`        |
 
 The adapter keeps **every field it has ever received** in the state `info.fields`: source, station key, mapped datapoint, target states, last raw value and when the field was first and last received. The list is written at most once per minute, survives restarts and is not cleaned up automatically. In the object browser you can open it with the pencil button of `info.fields`:
 

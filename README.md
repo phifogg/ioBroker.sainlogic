@@ -34,7 +34,7 @@ Known working devices:
 The adapter supports two modes to show data of your weather station:
 
 - **Listener mode**: the weather station pushes its data to the adapter (WeatherUnderground or Ecowitt protocol).
-- **Scheduler mode**: the adapter pulls the data from the weather station in a fixed interval (binary WS980 protocol).
+- **Scheduler mode**: the adapter pulls the data in a fixed interval, from the weather station (binary WS980 protocol) or from an Ecowitt gateway (local HTTP API).
 
 Both modes can be active at the same time.
 
@@ -107,6 +107,14 @@ The stations found are shown in a dialog with IP address, port, firmware, MAC ad
 The scheduler will start and connect to the weather station after the first interval time. You should see message in the log like 'Scheduler pulling for new data'. If you set the log mode to debug you will also see the data strings received.
 
 Values the station reports as "no value" (all bits set, e.g. `0xffff`) are discarded (visible in debug log). Values outside of a plausible range are discarded and logged as warning.
+
+### Weather data of an Ecowitt gateway
+
+Ecowitt gateways do not support the binary protocol of the weather stations. If your gateway offers the local HTTP API (e.g. GW1100, GW2000, GW3000 with current firmware), the scheduler can read the weather data there. You can check this in the browser: `http://<gateway ip>/get_livedata_info` has to show data. Otherwise use the listener mode.
+
+In the tab 'Scheduler' enable the scheduler, enter the IP of the gateway as 'Gateway IP Address' and switch on 'Read weather data from the gateway'. Leave the IP of the weather station empty. The values are written to the same states as in listener mode, so use only one of the two ways for the same gateway.
+
+Supported are outdoor, indoor, wind, solar, pressure and rain values (rain gauge and piezo) and the black globe temperature (WN38). The values are converted from the units selected in the gateway; only wind speed in BFT is not supported. Additional sensors (e.g. soil moisture, extra temperature channels, lightning) are not written to states yet, they are only listed in `info.fields` with the source `gateway`. If you have such a sensor, please post the output of `http://<gateway ip>/get_livedata_info` in [#378](https://github.com/phifogg/ioBroker.sainlogic/issues/378).
 
 ### Gateway (WFC01 water timer)
 
@@ -188,6 +196,7 @@ Station does not answer to scheduler commands, so only listener mode is supporte
     ### **WORK IN PROGRESS**
 -->
 ### **WORK IN PROGRESS**
+- Scheduler: weather data of Ecowitt gateways with local HTTP API (e.g. GW1100, GW2000, GW3000) can be read, new option 'Read weather data from the gateway'. New states `weather.current.feelsliketemp`, `weather.current.apparenttemp` and `weather.daily.last24hrain_piezo`, sent only by this API (#378)
 - New state `weather.current.raining`: `true` while the rain rate is above a configurable value (tab 'Unit Settings', by default any rain) (#92)
 - New monitoring: `info.connection` shows whether the station delivers data, and a warning is logged if no data arrives for a configurable time (tab 'Monitoring', 15 minutes by default) (#7)
 - (@dfuhfggf33-web) Solar radiation keeps 2 decimals when converting between lx and W/m²: small values at dawn and dusk are no longer shown as 0, values in lx now have decimals (#281)
