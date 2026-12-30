@@ -114,7 +114,16 @@ Ecowitt gateways do not support the binary protocol of the weather stations. If 
 
 In the tab 'Scheduler' enable the scheduler, enter the IP of the gateway as 'Gateway IP Address' and switch on 'Read weather data from the gateway'. Leave the IP of the weather station empty. The values are written to the same states as in listener mode, so use only one of the two ways for the same gateway.
 
-Supported are outdoor, indoor, wind, solar, pressure and rain values (rain gauge and piezo) and the black globe temperature (WN38). The values are converted from the units selected in the gateway; only wind speed in BFT is not supported. Additional sensors (e.g. soil moisture, extra temperature channels, lightning) are not written to states yet, they are only listed in `info.fields` with the source `gateway`. If you have such a sensor, please post the output of `http://<gateway ip>/get_livedata_info` in [#378](https://github.com/phifogg/ioBroker.sainlogic/issues/378).
+Supported are outdoor, indoor, wind, solar, pressure and rain values (rain gauge and piezo) and the black globe temperature (WN38). The values are converted from the units selected in the gateway; only wind speed in BFT is not supported. Battery and signal of all sensors registered at the gateway are read every 5 minutes and written to `weather.info.<sensor>`, for sensors with channels to `weather.info.<sensor>.<channel>` (e.g. `weather.info.wh90.battery_level`, `weather.info.wh31.2.battery_low`):
+
+- `battery_level`: 0 to 5, 6 = external power
+- `battery_low`: `true` if the battery is low, for sensors that do not report a level (WH25, WH26, WH31, WH69, WQT01)
+- `signal`: 0 to 4
+- `signal_rssi`: signal strength in dBm
+
+You can switch them off with the channel group for sensor battery and signal in the tab 'Fields'.
+
+The values of additional sensors (e.g. soil moisture, extra temperature channels, lightning) are not written to states yet, they are only listed in `info.fields` with the source `gateway`. If you have such a sensor, please post the output of `http://<gateway ip>/get_livedata_info` in [#378](https://github.com/phifogg/ioBroker.sainlogic/issues/378).
 
 ### Gateway (WFC01 water timer)
 
@@ -197,6 +206,8 @@ Station does not answer to scheduler commands, so only listener mode is supporte
 -->
 ### **WORK IN PROGRESS**
 - Scheduler: weather data of Ecowitt gateways with local HTTP API (e.g. GW1100, GW2000, GW3000) can be read, new option 'Read weather data from the gateway'. New states `weather.current.feelsliketemp`, `weather.current.apparenttemp` and `weather.daily.last24hrain_piezo`, sent only by this API (#378)
+- Battery and signal of every sensor of these gateways: `battery_level` or `battery_low`, `signal` and `signal_rssi` in `weather.info.<sensor>` (#378)
+- Fixed: the scheduler logged a connection timeout on `0.0.0.0` after the start if no IP address of a weather station was set (#378)
 - New state `weather.current.raining`: `true` while the rain rate is above a configurable value (tab 'Unit Settings', by default any rain) (#92)
 - New monitoring: `info.connection` shows whether the station delivers data, and a warning is logged if no data arrives for a configurable time (tab 'Monitoring', 15 minutes by default) (#7)
 - (@dfuhfggf33-web) Solar radiation keeps 2 decimals when converting between lx and W/m²: small values at dawn and dusk are no longer shown as 0, values in lx now have decimals (#281)
