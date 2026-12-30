@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "sainlogic",
-    "version": "2.3.1-alpha.1",
+    "version": "2.3.1-alpha.2",
     "news": {
       "2.3.0": {
         "en": "Fixed: the 10 minute average of the wind direction (`winddir_avg10m`, sent by Ecowitt gateways) overwrote the current wind direction and falsified `windheading`; it is stored in its own state `weather.current.winddir_avg10m` now (#291)\nNew sensor WN38 (black globe thermometer): `weather.current.bgt`, `weather.current.wbgt` and `weather.info.bgtbatt` (#291)\nFixed: all channels of the leaf wetness sensor WN35 were written to `weather.current.leafwetness`; each channel has its own state `weather.current.<n>.leafwetness` now, the old state is no longer updated for these sensors and is offered in the tab 'Cleanup'. New: battery `weather.info.<n>.leaf_batt` (#291)\nFixed: `weather.info.wh57batt` is a battery level from 0 to 5, not a voltage (#291)",
@@ -178,6 +178,7 @@
     "ws_getmaxdaily": false,
     "ws_getmindaily": false,
     "gw_address": "",
+    "gw_getlivedata": false,
     "watchdog_timeout": 15,
     "unit_rain": "mm",
     "rain_threshold": 0,

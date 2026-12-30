@@ -24,7 +24,7 @@ Ein **Feld** ist ein einzelner Wert, den die Station liefert, z. B. die Außente
 | `wunderground` | Listener: Die Station ruft regelmäßig den Adapter auf und schickt die Werte als URL-Parameter.               | `tempf`, `humidity`, `soilmoisture2` |
 | `ecowitt`      | Listener: wie oben, im Ecowitt-Format.                                                                       | `tempinf`, `soil_ec3`                |
 | `scheduler`    | Scheduler: Der Adapter fragt die Station im eingestellten Intervall per TCP ab, nur die angehakten Abfragen. | `indoortemp`, `solarradiation`       |
-| `gateway`      | Der Adapter fragt das Ecowitt-Gateway (WFC01-Bewässerungstimer) ab.                                          | `water_temp`, `flow_velocity`        |
+| `gateway`      | Der Adapter fragt das Ecowitt-Gateway (Wetterdaten, WFC01-Bewässerungstimer) ab.                                          | `water_temp`, `flow_velocity`        |
 
 Der Adapter merkt sich **jedes Feld, das je bei ihm angekommen ist**, im Datenpunkt `info.fields`: Quelle, Stationsschlüssel, zugeordneter Datenpunkt, Ziel-Datenpunkte, letzter Rohwert und wann das Feld zuerst und zuletzt empfangen wurde. Die Liste wird höchstens einmal pro Minute gespeichert, übersteht Neustarts und wird nicht automatisch bereinigt. Im Objektbaum siehst du sie über den Stift-Button von `info.fields`:
 
