@@ -55,6 +55,7 @@ const EXPECTED = {
     'weather.current.startrain_piezo': 1,
     'weather.current.eventrain_piezo': 0.3,
     'weather.current.rain_piezo': 0,
+    'weather.current.hourlyrain_piezo': 0.2,
     'weather.daily.last24hrain_piezo': 0.3,
     'weather.current.dailyrain_piezo': 0.3,
     'weather.current.weeklyrain_piezo': 0.3,
@@ -142,7 +143,10 @@ describe('Gateway live data (#378)', () => {
         expect(valueOf(livedata, 'common_list.0x02')?.value).to.equal(-5.3);
         expect(valueOf(livedata, 'common_list.0x07')?.value).to.equal(null);
         expect(valueOf(livedata, 'common_list.0x03')?.value).to.equal(null);
-        expect(valueOf(livedata, 'common_list.0x0B')).to.include({ value: null, problem: 'unit "BFT" is not supported' });
+        expect(valueOf(livedata, 'common_list.0x0B')).to.include({
+            value: null,
+            problem: 'unit "BFT" is not supported',
+        });
     });
 
     it('lists sensors with channels as unknown keys', () => {
@@ -187,7 +191,7 @@ describe('Gateway live data (#378)', () => {
                 .getCalls()
                 .filter(call => !call.args[2].datafield && !call.args[2].protocolKey)
                 .map(call => call.args[1]);
-            expect(unmapped).to.deep.equal(['piezoRain.0x7D', 'piezoRain.battery']);
+            expect(unmapped).to.deep.equal([]);
         });
 
         it('respects the field settings', () => {

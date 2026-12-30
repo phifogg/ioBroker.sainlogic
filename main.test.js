@@ -261,6 +261,28 @@ describe('ioBroker.sainlogic', () => {
             expect(gatewaySpy).to.not.have.been.called;
         });
 
+        it('starts the connection timeout only when connecting to a station', () => {
+            const Scheduler = require('./lib/scheduler');
+            const create = ws_address => {
+                const scheduler = new Scheduler(
+                    { ws_address, ws_port: 45000, ws_freq: 15, ws_getcurrent: true },
+                    createMockAdapter(),
+                );
+                sinon.stub(scheduler.fwClient, 'connect');
+                return scheduler;
+            };
+
+            const idle = create('');
+            expect(idle.fwClient.timeout).to.not.be.ok;
+            idle.getUpdateFromWS();
+            expect(idle.fwClient.timeout).to.not.be.ok;
+
+            const polling = create('192.168.1.50');
+            polling.getUpdateFromWS();
+            expect(polling.fwClient.timeout).to.equal(10000);
+            polling.fwClient.destroy();
+        });
+
         it('handles empty activeCalls cleanly in client_connect', () => {
             const Scheduler = require('./lib/scheduler');
             const adapter = createMockAdapter();
