@@ -110,7 +110,19 @@ Values the station reports as "no value" (all bits set, e.g. `0xffff`) are disca
 
 ### Gateway (WFC01 water timer)
 
-If you use an Ecowitt gateway with WFC01 water timers, enter the IP of the gateway as 'Gateway IP Address' in the 'Scheduler' tab. The gateway is queried in the scheduler interval, so the scheduler must be enabled. Every device is created as channel `gateway.<device id>` with its status, flow and water usage values. The datapoints are read-only.
+The adapter can read the data of Ecowitt WFC01 water timers. Controlling the valve (open, close, timers) is not supported, all datapoints are read-only.
+
+To set it up, enter the IP of the Ecowitt gateway or console the WFC01 is connected to (e.g. GW2000, WS3900) as 'Gateway IP Address' in the 'Scheduler' tab. The gateway is queried in the scheduler interval, so the scheduler must be active. If your weather station sends its data in listener mode, activate both modes and leave the IP of the weather station in the 'Scheduler' tab empty.
+
+Every device is created as channel `gateway.<device id>`, with among others:
+
+- status (`water_status`), warning and run time
+- flow (`flow_velocity`), water temperature (`water_temp`) and total water usage (`water_total`)
+- battery and signal strength
+
+The amount of water of the last run is not a separate datapoint, it is `water_total` minus `happen_water`. One user reported that `publish_time` and `timeutc` are not updated.
+
+I do not own a WFC01, so further development needs somebody who can test. If you need more, e.g. control of the valve, please [open an issue](https://github.com/phifogg/ioBroker.sainlogic/issues/new/choose).
 
 ### Monitoring
 
