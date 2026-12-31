@@ -204,7 +204,7 @@ Station does not answer to scheduler commands, so only listener mode is supporte
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
-### **WORK IN PROGRESS**
+### 2.4.0 (2026-12-31)
 - Scheduler: weather data of Ecowitt gateways with local HTTP API (e.g. GW1100, GW2000, GW3000) can be read, new option 'Read weather data from the gateway'. New states `weather.current.feelsliketemp`, `weather.current.apparenttemp` and `weather.daily.last24hrain_piezo`, sent only by this API (#378)
 - Battery and signal of every sensor of these gateways: `battery_level` or `battery_low`, `signal` and `signal_rssi` in `weather.info.<sensor>` (#378)
 - Fixed: the scheduler logged a connection timeout on `0.0.0.0` after the start if no IP address of a weather station was set (#378)
@@ -231,19 +231,6 @@ Station does not answer to scheduler commands, so only listener mode is supporte
 
 ### 2.0.1 (2026-12-09)
 - Tab 'Cleanup': the buttons 'Select all' and 'Deselect all' take the full width on very small screens (repochecker W5508)
-
-### 2.0.0 (2026-12-06)
-- New tab 'Fields': choose which fields are written (all known fields or only fields enabled in a table), switch off whole channel groups and load the received fields into the table
-- New tab 'Custom fields': fields the adapter does not know yet can be written to own states in `weather.custom`, with a kind (temperature °F, rain in, pressure inHg, wind mph, solar W/m², humidity, number with unit, text) that follows the display units like the built-in fields; units for numbers can be picked from the units of the built-in fields or entered freely
-- New tab 'Cleanup': find and delete states that are switched off, outdated or no longer defined and were not updated for a given number of days; buttons to select or deselect all states of the list
-- New state `info.fields` lists every field received from the station, including fields the adapter does not support yet, with a suggestion how to store them
-- Guide for the tabs 'Fields', 'Custom fields' and 'Cleanup' in English and German (`docs/`), linked from the admin; issue form for reporting new fields, linked from the tab 'Custom fields'
-- Admin settings are translated into all languages; unused translation keys of the old admin page removed
-- Particulate matter states (`pm25_co2`, `pm10_co2`, `pm25_24h_co2`, `pm10_24h_co2`) use the unit `µg/m³` instead of `ug/m3`; existing states are updated with their next value
-- Wunderground protocol: the station time (`dateutc`) is now written to `info.dateutc` like for Ecowitt
-- Display unit mph now uses the exact factor 1.60934 like the listener conversion
-- (@GermanBluefox) The used listener port is reported to js-controller 8, which warns when a port is used twice
-- Removed the unmaintained `expr-eval` dependency (security alerts without a fix); unit conversions are plain functions now
 
 [Older changelogs can be found there](CHANGELOG_OLD.md)
 
