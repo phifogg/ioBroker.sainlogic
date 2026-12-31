@@ -155,6 +155,18 @@ In the tab 'Unit Settings' you can choose the display unit for rain (mm, in), te
 
 `weather.current.raining` is `true` while the current rain rate (`weather.current.rain` or `weather.current.rain_piezo`) is above the value 'Raining above (mm/h)' in the tab 'Unit Settings', otherwise `false`. By default (0) any rain counts. The state is updated with every rain rate the station sends; if the fields of both rain rates are switched off, it is not updated. It depends on the rate reported by the station, so it can take some time after the first drops and after the end of the rain until it changes.
 
+### States in `info`
+
+| State | Content | Updated by |
+| --- | --- | --- |
+| `info.connection` | `true` if all active sources deliver data | listener and scheduler |
+| `info.last_update` | time of the last update | listener and scheduler |
+| `info.fields` | all fields received so far with their last value, not the content of the last update, see [Received fields](#received-fields) | listener and scheduler |
+| `info.last_listener_update` | raw data of the last upload | listener only |
+| `info.interval` | upload interval sent by the station, not the interval of the scheduler | listener only |
+
+If you switch from listener to scheduler, the states marked 'listener only' keep their last value.
+
 ### Received fields
 
 The adapter records every field the station sends (listener, scheduler and gateway) in the state `info.fields` as JSON: source (`wunderground`, `ecowitt`, `scheduler`, `gateway`), raw key (e.g. `tempf`, `soilmoisture12`), mapped datapoint (`null` if the adapter does not know the field yet), target states, last value and when it was first/last received. Station credentials (`ID`, `PASSWORD`, `PASSKEY`) are stored without their value. The state is written at most once per minute.
@@ -204,6 +216,9 @@ Station does not answer to scheduler commands, so only listener mode is supporte
     Placeholder for the next version (at the beginning of the line):
     ### **WORK IN PROGRESS**
 -->
+### **WORK IN PROGRESS**
+- Clearer names and descriptions of the states in `info`, they show which states are only updated by the listener. The IDs do not change, names you changed yourself are kept (#378)
+
 ### 2.4.0 (2026-12-31)
 - Scheduler: weather data of Ecowitt gateways with local HTTP API (e.g. GW1100, GW2000, GW3000) can be read, new option 'Read weather data from the gateway'. New states `weather.current.feelsliketemp`, `weather.current.apparenttemp` and `weather.daily.last24hrain_piezo`, sent only by this API (#378)
 - Battery and signal of every sensor of these gateways: `battery_level` or `battery_low`, `signal` and `signal_rssi` in `weather.info.<sensor>` (#378)

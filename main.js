@@ -19,6 +19,7 @@ const { findObsoleteStates, normalizeCleanupDays, setSelection } = require('./li
 const { discover } = require('./lib/discovery');
 const { Watchdog } = require('./lib/watchdog');
 const { isRaining, RAINING_ID } = require('./lib/raining');
+const { updateInfoStates } = require('./lib/infostates');
 const { instanceObjects } = require('./io-package.json');
 
 // states created from io-package.json belong to the adapter itself and are never offered for deletion
@@ -221,6 +222,7 @@ class Sainlogic extends utils.Adapter {
 
         await this.migrateTemperatureUnit();
         await this.migrateTemperatureDatapoints();
+        await updateInfoStates(this, instanceObjects);
         await this.fieldRegistry.load();
         this.fieldFilter = new FieldFilter(this.config);
         this.customFields = new CustomFields(this.config.custom_fields);
@@ -301,11 +303,13 @@ class Sainlogic extends utils.Adapter {
         if (!this.knownDatapoints.has(obj_id)) {
             const obj = await this.getObjectAsync(obj_id);
             if (!obj) {
+                const desc = attrdef.channels?.find(c => `${c.channel}.${attrdef.id}` === obj_id)?.desc;
                 this.log.info(`Creating new data point: ${obj_id}`);
                 await this.setObjectNotExistsAsync(obj_id, {
                     type: 'state',
                     common: {
                         name: attrname,
+                        ...(desc ? { desc } : {}),
                         type: attrdef.type,
                         unit: this.getDisplayUnit(attrdef),
                         role: attrdef.role,
