@@ -104,7 +104,7 @@ The button opens a dialog with short instructions; the search starts with the bu
 
 The stations found are shown in a dialog with IP address, port, firmware, MAC address and name. Select one and click 'Use' (or double-click it) to fill in IP address and port. Save to keep them.
 
-The scheduler will start and connect to the weather station after the first interval time. You should see message in the log like 'Scheduler pulling for new data'. If you set the log mode to debug you will also see the data strings received.
+The scheduler will start and connect to the weather station after the first interval time. `info.last_update` shows the time of the last update and `info.connection` whether data arrives. If you set the log level to debug, every call is logged with a message like 'Scheduler pulling for new data', together with the data received.
 
 Values the station reports as "no value" (all bits set, e.g. `0xffff`) are discarded (visible in debug log). Values outside of a plausible range are discarded and logged as warning.
 
@@ -208,6 +208,7 @@ Station does not answer to scheduler commands, so only listener mode is supporte
 - Scheduler: weather data of Ecowitt gateways with local HTTP API (e.g. GW1100, GW2000, GW3000) can be read, new option 'Read weather data from the gateway'. New states `weather.current.feelsliketemp`, `weather.current.apparenttemp` and `weather.daily.last24hrain_piezo`, sent only by this API (#378)
 - Battery and signal of every sensor of these gateways: `battery_level` or `battery_low`, `signal` and `signal_rssi` in `weather.info.<sensor>` (#378)
 - Fixed: the scheduler logged a connection timeout on `0.0.0.0` after the start if no IP address of a weather station was set (#378)
+- The scheduler no longer writes info messages to the log on every call, they are logged at debug level now (#378)
 - New state `weather.current.raining`: `true` while the rain rate is above a configurable value (tab 'Unit Settings', by default any rain) (#92)
 - New monitoring: `info.connection` shows whether the station delivers data, and a warning is logged if no data arrives for a configurable time (tab 'Monitoring', 15 minutes by default) (#7)
 - (@dfuhfggf33-web) Solar radiation keeps 2 decimals when converting between lx and W/m²: small values at dawn and dusk are no longer shown as 0, values in lx now have decimals (#281)
