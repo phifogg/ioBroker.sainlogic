@@ -25,5 +25,8 @@
         "vite-plugin-commonjs": "^0.10.4",
         "@iobroker/types": "^8.0.2",
         "typescript": "~7.1.2"
+    },
+    "overrides": {
+        "ws": "^8.23.4"
     }
 }
