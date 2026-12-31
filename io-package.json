@@ -1,7 +1,7 @@
 {
   "common": {
     "name": "sainlogic",
-    "version": "2.4.0",
+    "version": "2.4.1-alpha.0",
     "news": {
       "2.4.0": {
         "en": "Scheduler: weather data of Ecowitt gateways with local HTTP API (e.g. GW1100, GW2000, GW3000) can be read, new option 'Read weather data from the gateway'. New states `weather.current.feelsliketemp`, `weather.current.apparenttemp` and `weather.daily.last24hrain_piezo`, sent only by this API (#378)\nBattery and signal of every sensor of these gateways: `battery_level` or `battery_low`, `signal` and `signal_rssi` in `weather.info.<sensor>` (#378)\nFixed: the scheduler logged a connection timeout on `0.0.0.0` after the start if no IP address of a weather station was set (#378)\nThe scheduler no longer writes info messages to the log on every call, they are logged at debug level now (#378)\nNew state `weather.current.raining`: `true` while the rain rate is above a configurable value (tab 'Unit Settings', by default any rain) (#92)\nNew monitoring: `info.connection` shows whether the station delivers data, and a warning is logged if no data arrives for a configurable time (tab 'Monitoring', 15 minutes by default) (#7)\nSolar radiation keeps 2 decimals when converting between lx and W/m²: small values at dawn and dusk are no longer shown as 0, values in lx now have decimals (#281)",
@@ -223,7 +223,8 @@
       "type": "state",
       "common": {
         "role": "json",
-        "name": "Content of last update received",
+        "name": "Raw data of the last upload (listener only)",
+        "desc": "Not updated by the scheduler",
         "type": "string",
         "read": true,
         "write": false,
@@ -236,7 +237,7 @@
       "type": "state",
       "common": {
         "role": "date",
-        "name": "Timestamp of last update received from weather station",
+        "name": "Time of the last update (listener and scheduler)",
         "type": "string",
         "read": true,
         "write": false,
@@ -262,8 +263,8 @@
       "type": "state",
       "common": {
         "role": "json",
-        "name": "Fields received from the weather station",
-        "desc": "Every raw key received, with mapping, target states, last value and timestamps",
+        "name": "All fields received so far (listener and scheduler)",
+        "desc": "Every field ever received, with the state it is written to, last value and timestamps. Not the content of the last update.",
         "type": "string",
         "read": true,
         "write": false,
